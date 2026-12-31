@@ -2522,6 +2522,17 @@ func _on_viewport_mouse_exited() -> void:
 
 func _gui_input(event: InputEvent) -> void:
 	var tool_active := sponge_active or polisher_active
+	if event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		if mg.factor > 0.01:
+			target_distance = clampf(target_distance / mg.factor, MIN_DISTANCE, MAX_DISTANCE)
+		accept_event()
+		return
+	elif event is InputEventPanGesture:
+		var pg := event as InputEventPanGesture
+		target_distance = clampf(target_distance + pg.delta.y * 0.14, MIN_DISTANCE, MAX_DISTANCE)
+		accept_event()
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
 		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:

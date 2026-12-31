@@ -17,6 +17,7 @@ var stage: int = 0
 
 var _bolts_removed: Array[bool] = [false, false]
 var _bolts_rust: Array[int] = [0, 0]
+var _bolts_greased: bool = false
 var _hangers_removed: Array[bool] = [false, false]
 var _swap_step: int = 0 # 0=old mounted, 1=old dropped, 2=new fitted
 var _hangers_fitted: Array[bool] = [false, false]
@@ -34,6 +35,9 @@ const OVERREV_LIMIT := 92.0
 # 3D preview
 var _vp_container: SubViewportContainer = null
 var _sub_vp: SubViewport = null
+var _cam: Camera3D = null
+var _cam_dist: float = 1.24
+var _cam_target_dist: float = 1.24
 var _world_root: Node3D = null
 var _bb_pivot: Node3D = null
 var _bb_instance: Node3D = null
@@ -184,10 +188,10 @@ func _build_3d_preview() -> void:
 	we.environment = env
 	_world_root.add_child(we)
 
-	var cam := Camera3D.new()
-	cam.fov = 34.0
-	_world_root.add_child(cam)
-	cam.look_at_from_position(Vector3(0.0, 0.34, 1.24), Vector3(0.0, 0.01, 0.0), Vector3.UP)
+	_cam = Camera3D.new()
+	_cam.fov = 34.0
+	_world_root.add_child(_cam)
+	_cam.look_at_from_position(Vector3(0.0, 0.34, _cam_dist), Vector3(0.0, 0.01, 0.0), Vector3.UP)
 
 	var key := DirectionalLight3D.new()
 	key.light_energy = 2.0
@@ -249,9 +253,37 @@ func _apply_rust_state(is_rusty: bool) -> void:
 			mat.roughness = base_r
 			mat.metallic = base_m
 
+func _unhandled_input(event: InputEvent) -> void:
+	if not finished and event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		if mg.factor > 0.01:
+			_cam_target_dist = clampf(_cam_target_dist / mg.factor, 0.62, 2.10)
+		get_viewport().set_input_as_handled()
+	elif not finished and event is InputEventPanGesture:
+		var pg := event as InputEventPanGesture
+		_cam_target_dist = clampf(_cam_target_dist + pg.delta.y * 0.07, 0.62, 2.10)
+		get_viewport().set_input_as_handled()
+
 func _on_vp_gui_input(event: InputEvent) -> void:
+	if event is InputEventMagnifyGesture:
+		var mg := event as InputEventMagnifyGesture
+		if mg.factor > 0.01:
+			_cam_target_dist = clampf(_cam_target_dist / mg.factor, 0.62, 2.10)
+		accept_event()
+		return
+	elif event is InputEventPanGesture:
+		var pg := event as InputEventPanGesture
+		_cam_target_dist = clampf(_cam_target_dist + pg.delta.y * 0.07, 0.62, 2.10)
+		accept_event()
+		return
 	if event is InputEventMouseButton:
 		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_WHEEL_UP and mb.pressed:
+			_cam_target_dist = clampf(_cam_target_dist - 0.14, 0.62, 2.10)
+			return
+		elif mb.button_index == MOUSE_BUTTON_WHEEL_DOWN and mb.pressed:
+			_cam_target_dist = clampf(_cam_target_dist + 0.14, 0.62, 2.10)
+			return
 		if mb.button_index == MOUSE_BUTTON_LEFT:
 			_dragging_view = mb.pressed
 	elif event is InputEventMouseMotion and _dragging_view:
@@ -338,6 +370,20 @@ func _build_stage0_ui() -> void:
 		)
 		grid.add_child(btn)
 
+	if (_bolts_rust[0] > 0 and not _bolts_removed[0]) or (_bolts_rust[1] > 0 and not _bolts_removed[1]):
+		var wd_btn := Button.new()
+		wd_btn.custom_minimum_size = Vector2(220, 36)
+		wd_btn.text = "🧴 Spray WD-40 on Bolts"
+		wd_btn.modulate = Color(0.55, 0.92, 1.0)
+		wd_btn.pressed.connect(func():
+			_bolts_rust[0] = 0
+			_bolts_rust[1] = 0
+			Global.play_sound("scrub", 0.05, 1.7)
+			_set_feedback("Sprayed WD-40! Rust soaked loose on both flange bolts ✓.", Color(0.45, 0.94, 1.0))
+			_rebuild_stage_ui()
+		)
+		grid.add_child(wd_btn)
+
 func _check_stage0_done() -> void:
 	if not _bolts_removed.has(false) and not _hangers_removed.has(false):
 		_enter_stage(1)
@@ -418,6 +464,19 @@ func _build_stage2_ui() -> void:
 			_check_stage2_done()
 		)
 		grid.add_child(btn)
+
+	var grease_btn := Button.new()
+	grease_btn.custom_minimum_size = Vector2(220, 36)
+	grease_btn.text = "✓ Anti-Seize Applied" if _bolts_greased else "🧈 Grease Bolts (Anti-Seize)"
+	grease_btn.disabled = _bolts_greased
+	grease_btn.modulate = Color(0.60, 1.0, 0.65) if _bolts_greased else Color(1.0, 0.80, 0.36)
+	grease_btn.pressed.connect(func():
+		_bolts_greased = true
+		Global.play_sound("chime", 0.04, 1.15)
+		_set_feedback("Applied copper anti-seize grease to flange bolts ✓!", Color(1.0, 0.78, 0.34))
+		_rebuild_stage_ui()
+	)
+	grid.add_child(grease_btn)
 
 func _check_stage2_done() -> void:
 	if not _hangers_fitted.has(false) and not _bolts_torqued.has(false):
@@ -510,6 +569,9 @@ func _spawn_puff() -> void:
 
 func _process(delta: float) -> void:
 	_anim_time += delta
+	if is_instance_valid(_cam):
+		_cam_dist = lerpf(_cam_dist, _cam_target_dist, clampf(delta * 10.0, 0.0, 1.0))
+		_cam.look_at_from_position(Vector3(0.0, 0.34, _cam_dist), Vector3(0.0, 0.01, 0.0), Vector3.UP)
 	if is_instance_valid(_bb_pivot):
 		if not _dragging_view:
 			_yaw += delta * 0.24

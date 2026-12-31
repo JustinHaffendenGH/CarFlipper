@@ -53,6 +53,7 @@ var mg_lift_check: CheckBox
 var mg_hood_check: CheckBox
 var mg_pro_check: CheckBox
 var mg_mileage_use_car: CheckBox
+var mg_impact_check: CheckBox
 
 func _ready() -> void:
 	Global.debug_mode = true
@@ -462,6 +463,14 @@ func _build_minigame_col(parent: HBoxContainer) -> void:
 	mg_mileage_use_car.text = "Use Car Mileage"
 	mg_mileage_use_car.button_pressed = true
 	mg_opts_grid.add_child(mg_mileage_use_car)
+	mg_impact_check = CheckBox.new()
+	mg_impact_check.text = "⚡ Impact Wrench"
+	mg_impact_check.button_pressed = Global.has_upgrade("impact_wrench")
+	mg_impact_check.toggled.connect(func(pressed: bool):
+		Global.upgrades["impact_wrench"] = pressed
+		_set_status("Impact Wrench %s for minigames." % ("ENABLED ⚡" if pressed else "disabled"), Color(1.0, 0.88, 0.36) if pressed else Color(0.80, 0.84, 0.90))
+	)
+	mg_opts_grid.add_child(mg_impact_check)
 
 	# Dedicated minigames
 	v.add_child(_make_btn("⏱ Timing Chain Minigame", func(): _launch_timing_chain()))
@@ -585,6 +594,8 @@ func _build_minigame_col(parent: HBoxContainer) -> void:
 	ch_grid.add_child(_make_btn("⭐ Unlock Upgrades", func():
 		for k in Global.upgrades.keys():
 			Global.upgrades[k] = true
+		if is_instance_valid(mg_impact_check):
+			mg_impact_check.set_pressed_no_signal(true)
 		_set_status("Unlocked all workshop upgrades!", Color.GOLD)
 	))
 	ch_grid.add_child(_make_btn("🏢 3 Garage Bays", func():
