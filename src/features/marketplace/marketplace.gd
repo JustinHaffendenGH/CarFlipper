@@ -1,8 +1,8 @@
 extends Control
 
-const LISTING_CARD_SCENE = preload("res://listing_card.tscn")
-const Workshop3DScript = preload("res://workshop_3d.gd")
-const MarketPhotoServiceScript = preload("res://market_photo_service.gd")
+const LISTING_CARD_SCENE = preload(ScenePaths.LISTING_CARD)
+const Workshop3DScript = preload("res://src/features/workshop/workshop_3d.gd")
+const MarketPhotoServiceScript = preload("res://src/features/marketplace/market_photo_service.gd")
 
 const INSPECT_COST: float = 40.0
 const INSPECT_ENERGY: float = 10.0
@@ -733,10 +733,10 @@ func _on_menu_button_pressed() -> void:
 	Global.save_game()
 	if Global.return_to_workshop_from_market and not Global.current_car.is_empty():
 		Global.return_to_workshop_from_market = false
-		get_tree().change_scene_to_file("res://main.tscn")
+		get_tree().change_scene_to_file(ScenePaths.WORKSHOP)
 		return
 	Global.return_to_workshop_from_market = false
-	get_tree().change_scene_to_file("res://garage_hub.tscn")
+	get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB)
 
 # ------------------------------------------------------------------------------
 # TraderMail (Offers Inbox)
@@ -1336,4 +1336,4 @@ func _process_purchase(amount: float) -> void:
 
 		Global.return_to_workshop_from_market = false
 		Global.save_game()
-		get_tree().change_scene_to_file("res://garage_hub.tscn")
+		get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB)

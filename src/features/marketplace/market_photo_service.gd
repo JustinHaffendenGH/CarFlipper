@@ -1,6 +1,6 @@
 extends Node
 
-const Workshop3DScript = preload("res://workshop_3d.gd")
+const Workshop3DScript = preload("res://src/features/workshop/workshop_3d.gd")
 
 signal photo_set_ready(cache_key: String, textures: Array)
 

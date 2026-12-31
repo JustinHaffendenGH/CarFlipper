@@ -4,7 +4,7 @@ extends Control
 @onready var projects_list: VBoxContainer = $VBox/Scroll/Margin/ProjectsList
 
 func _ready() -> void:
-	back_button.pressed.connect(func(): get_tree().change_scene_to_file("res://garage_hub.tscn"))
+	back_button.pressed.connect(func(): get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB))
 	_populate_list()
 
 func _populate_list() -> void:

@@ -1,7 +1,7 @@
 extends Control
 
-const Workshop3DScript = preload("res://workshop_3d.gd")
-const MarketPhotoServiceScript = preload("res://market_photo_service.gd")
+const Workshop3DScript = preload("res://src/features/workshop/workshop_3d.gd")
+const MarketPhotoServiceScript = preload("res://src/features/marketplace/market_photo_service.gd")
 
 signal listing_selected(car_data: Dictionary)
 

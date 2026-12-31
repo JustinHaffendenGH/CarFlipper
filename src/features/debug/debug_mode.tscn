@@ -1,6 +1,6 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://debug_mode.gd" id="1_debug"]
+[ext_resource type="Script" path="res://src/features/debug/debug_mode.gd" id="1_debug"]
 
 [node name="DebugMode" type="Control"]
 layout_mode = 3

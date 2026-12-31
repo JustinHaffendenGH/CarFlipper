@@ -31,38 +31,8 @@ var upgrades: Dictionary = {
 	"trade_account": false,
 }
 
-const MARKET_TRENDS: Array = [
-	{"id": "ev_boom", "name": "⚡ Fuel Crisis: EV Boom", "desc": "EV offers +20%", "fuel": "ev", "body": "", "mult": 1.20},
-	{"id": "summer_coupes", "name": "☀️ Track Season: Coupes Hot", "desc": "Coupe offers +18%", "fuel": "", "body": "coupe", "mult": 1.18},
-	{"id": "courier_boom", "name": "📦 Delivery Boom: Vans Up", "desc": "Van offers +18%", "fuel": "", "body": "van", "mult": 1.18},
-	{"id": "commuter_rush", "name": "🚗 Commuter Crunch: Hatchbacks", "desc": "Hatchback offers +15%", "fuel": "", "body": "hatchback", "mult": 1.15},
-	{"id": "exec_saloon", "name": "💼 Fleet Refresh: Sedans Up", "desc": "Sedan offers +15%", "fuel": "", "body": "sedan", "mult": 1.15},
-	{"id": "steady", "name": "📊 Balanced Market", "desc": "Standard demand across all cars", "fuel": "", "body": "", "mult": 1.00},
-]
-
-const UPGRADE_CATALOG: Dictionary = {
-	"impact_wrench": {
-		"name": "Electric Impact Wrench",
-		"cost": 1200.0,
-		"desc": "Hold-to-zip bolts (no manual dragging), auto-breaks rusty bolts, wider torque zone, and 1 fewer bolt.",
-	},
-	"pressure_washer": {
-		"name": "Pressure Washer & Buffer",
-		"cost": 900.0,
-		"desc": "Larger 3D cleaning brush (+45%) and scrub energy cost drops from 5 to 2.",
-	},
-	"pro_scanner": {
-		"name": "Pro Diagnostic Tablet",
-		"cost": 1500.0,
-		"desc": "Combines OBD Scanner & Multimeter into one fast Pro Full Scan (10 Energy, 15m).",
-	},
-	"trade_account": {
-		"name": "Trade Parts Account",
-		"cost": 2000.0,
-		"desc": "15% off all parts, free Next-Day delivery, and half-price (£25) Same-Day delivery.",
-	},
-}
-
+const MARKET_TRENDS: Array = GameCatalogs.MARKET_TRENDS
+const UPGRADE_CATALOG: Dictionary = GameCatalogs.UPGRADE_CATALOG
 
 const SAVE_PATH = "user://savegame.json"
 
@@ -70,170 +40,10 @@ const MARKET_SIZE: int = 18
 const MAX_GARAGE_CAPACITY: int = 3
 const GARAGE_UPGRADE_COSTS: Array = [0.0, 5000.0, 10000.0]
 
-const LOCATIONS = ["Eastbourne", "Brighton", "Hastings", "Polegate", "Bexhill", "Hailsham", "London", "Croydon", "Bristol"]
-
-const CAR_TEMPLATES = [
-	{"make": "BMW", "model": "325i Coupé (E92)", "base_value": 5500.0, "type": "ice"},
-	{"make": "Vauxhall", "model": "Insignia VXR 2.8T", "base_value": 7500.0, "type": "ice"},
-	{"make": "Renault", "model": "Clio 1.2", "base_value": 2500.0, "type": "ice"},
-	{"make": "Ford", "model": "Fiesta ST-2", "base_value": 6800.0, "type": "ice"},
-	{"make": "VW", "model": "Golf GTI Mk5", "base_value": 4800.0, "type": "ice"},
-	{"make": "Tesla", "model": "Model 3 Performance", "base_value": 32000.0, "type": "ev"},
-	{"make": "Ford", "model": "Transit Custom", "base_value": 12000.0, "type": "ice"},
-	{"make": "Audi", "model": "A3 S-Line", "base_value": 6500.0, "type": "ice"},
-	{"make": "Honda", "model": "Civic Type-R", "base_value": 9000.0, "type": "ice"},
-	{"make": "Nissan", "model": "Leaf", "base_value": 8500.0, "type": "ev"},
-	{"make": "Toyota", "model": "Yaris 1.3", "base_value": 4000.0, "type": "ice"},
-	{"make": "Mercedes-Benz", "model": "C220d AMG Line", "base_value": 13500.0, "type": "ice"},
-	{"make": "Peugeot", "model": "208 Active", "base_value": 5000.0, "type": "ice"},
-	{"make": "Land Rover", "model": "Range Rover Sport 3.0 SDV6", "base_value": 18000.0, "type": "ice"},
-	{"make": "Hyundai", "model": "i10", "base_value": 3500.0, "type": "ice"},
-	{"make": "Mini", "model": "Cooper S", "base_value": 6000.0, "type": "ice"},
-	{"make": "Porsche", "model": "Cayenne", "base_value": 11000.0, "type": "ice"},
-	{"make": "BMW", "model": "M3 (E46)", "base_value": 14000.0, "type": "ice"},
-	{"make": "BMW", "model": "320d M Sport", "base_value": 8500.0, "type": "ice"},
-	{"make": "BMW", "model": "i3 Range Extender", "base_value": 9500.0, "type": "ev"},
-	{"make": "Audi", "model": "TT 2.0 TFSI", "base_value": 6000.0, "type": "ice"},
-	{"make": "Audi", "model": "S3 Sportback", "base_value": 10500.0, "type": "ice"},
-	{"make": "Audi", "model": "A4 Avant TDI", "base_value": 5500.0, "type": "ice"},
-	{"make": "Audi", "model": "e-tron 55", "base_value": 28000.0, "type": "ev"},
-	{"make": "Mercedes-Benz", "model": "A45 AMG", "base_value": 24000.0, "type": "ice"},
-	{"make": "Mercedes-Benz", "model": "E350 CDI", "base_value": 7000.0, "type": "ice"},
-	{"make": "Mercedes-Benz", "model": "SLK 350", "base_value": 8000.0, "type": "ice"},
-	{"make": "VW", "model": "Golf R Mk7", "base_value": 17500.0, "type": "ice"},
-	{"make": "VW", "model": "Polo 1.2 TSI", "base_value": 4500.0, "type": "ice"},
-	{"make": "VW", "model": "Passat 2.0 TDI", "base_value": 4000.0, "type": "ice"},
-	{"make": "VW", "model": "Scirocco R", "base_value": 9000.0, "type": "ice"},
-	{"make": "VW", "model": "ID.3 Pro", "base_value": 17000.0, "type": "ev"},
-	{"make": "Ford", "model": "Focus RS Mk2", "base_value": 19000.0, "type": "ice"},
-	{"make": "Ford", "model": "Focus ST-3", "base_value": 8500.0, "type": "ice"},
-	{"make": "Ford", "model": "Mustang 5.0 GT", "base_value": 22000.0, "type": "ice"},
-	{"make": "Ford", "model": "Ranger Wildtrak", "base_value": 15000.0, "type": "ice"},
-	{"make": "Ford", "model": "Mondeo ST-Line", "base_value": 4500.0, "type": "ice"},
-	{"make": "Ford", "model": "Ka 1.2", "base_value": 1800.0, "type": "ice"},
-	{"make": "Vauxhall", "model": "Corsa VXR", "base_value": 6500.0, "type": "ice"},
-	{"make": "Vauxhall", "model": "Astra GTC Sport", "base_value": 4200.0, "type": "ice"},
-	{"make": "Vauxhall", "model": "Vivaro Van", "base_value": 7500.0, "type": "ice"},
-	{"make": "Vauxhall", "model": "Mokka-e", "base_value": 14000.0, "type": "ev"},
-	{"make": "Renault", "model": "Clio RS 200", "base_value": 7500.0, "type": "ice"},
-	{"make": "Renault", "model": "Megane RS 250", "base_value": 9000.0, "type": "ice"},
-	{"make": "Renault", "model": "Zoe Dynamique", "base_value": 7500.0, "type": "ev"},
-	{"make": "Renault", "model": "Captur 0.9 TCe", "base_value": 5500.0, "type": "ice"},
-	{"make": "Peugeot", "model": "206 GTi", "base_value": 3500.0, "type": "ice"},
-	{"make": "Peugeot", "model": "308 GT", "base_value": 8000.0, "type": "ice"},
-	{"make": "Peugeot", "model": "e-208", "base_value": 15000.0, "type": "ev"},
-	{"make": "Citroen", "model": "C1 VTR", "base_value": 2500.0, "type": "ice"},
-	{"make": "Citroen", "model": "DS3 Racing", "base_value": 6000.0, "type": "ice"},
-	{"make": "Citroen", "model": "Berlingo Van", "base_value": 5000.0, "type": "ice"},
-	{"make": "Toyota", "model": "GT86", "base_value": 13500.0, "type": "ice"},
-	{"make": "Toyota", "model": "Corolla Hybrid", "base_value": 11000.0, "type": "ice"},
-	{"make": "Toyota", "model": "Hilux Invincible", "base_value": 16000.0, "type": "ice"},
-	{"make": "Toyota", "model": "Aygo 1.0", "base_value": 2800.0, "type": "ice"},
-	{"make": "Honda", "model": "Civic Type-R FK2", "base_value": 21000.0, "type": "ice"},
-	{"make": "Honda", "model": "Jazz 1.4", "base_value": 3000.0, "type": "ice"},
-	{"make": "Honda", "model": "S2000", "base_value": 17000.0, "type": "ice"},
-	{"make": "Honda", "model": "e Advance", "base_value": 16000.0, "type": "ev"},
-	{"make": "Nissan", "model": "350Z", "base_value": 8500.0, "type": "ice"},
-	{"make": "Nissan", "model": "370Z", "base_value": 13000.0, "type": "ice"},
-	{"make": "Nissan", "model": "Qashqai Tekna", "base_value": 7000.0, "type": "ice"},
-	{"make": "Nissan", "model": "Juke Nismo RS", "base_value": 6500.0, "type": "ice"},
-	{"make": "Mazda", "model": "MX-5 NC", "base_value": 5500.0, "type": "ice"},
-	{"make": "Mazda", "model": "RX-8", "base_value": 4000.0, "type": "ice"},
-	{"make": "Mazda", "model": "3 MPS", "base_value": 4500.0, "type": "ice"},
-	{"make": "Mazda", "model": "CX-5 Sport", "base_value": 11000.0, "type": "ice"},
-	{"make": "Subaru", "model": "Impreza WRX STI", "base_value": 13000.0, "type": "ice"},
-	{"make": "Subaru", "model": "Forester XT", "base_value": 5000.0, "type": "ice"},
-	{"make": "Subaru", "model": "BRZ", "base_value": 14000.0, "type": "ice"},
-	{"make": "Mitsubishi", "model": "Lancer Evo X", "base_value": 21000.0, "type": "ice"},
-	{"make": "Mitsubishi", "model": "L200 Warrior", "base_value": 9500.0, "type": "ice"},
-	{"make": "Mitsubishi", "model": "Outlander PHEV", "base_value": 10500.0, "type": "ev"},
-	{"make": "Hyundai", "model": "i30 N", "base_value": 17000.0, "type": "ice"},
-	{"make": "Hyundai", "model": "Ioniq Electric", "base_value": 12000.0, "type": "ev"},
-	{"make": "Hyundai", "model": "Tucson SE", "base_value": 8000.0, "type": "ice"},
-	{"make": "Kia", "model": "Ceed GT", "base_value": 9500.0, "type": "ice"},
-	{"make": "Kia", "model": "Sportage 2", "base_value": 9000.0, "type": "ice"},
-	{"make": "Kia", "model": "e-Niro", "base_value": 17000.0, "type": "ev"},
-	{"make": "Kia", "model": "Picanto 1.0", "base_value": 2800.0, "type": "ice"},
-	{"make": "Skoda", "model": "Octavia vRS", "base_value": 8500.0, "type": "ice"},
-	{"make": "Skoda", "model": "Fabia Monte Carlo", "base_value": 4500.0, "type": "ice"},
-	{"make": "Skoda", "model": "Superb Estate", "base_value": 6500.0, "type": "ice"},
-	{"make": "Seat", "model": "Leon Cupra 280", "base_value": 14500.0, "type": "ice"},
-	{"make": "Seat", "model": "Ibiza FR", "base_value": 4200.0, "type": "ice"},
-	{"make": "Fiat", "model": "500 Abarth", "base_value": 6500.0, "type": "ice"},
-	{"make": "Fiat", "model": "Panda 1.2", "base_value": 2500.0, "type": "ice"},
-	{"make": "Fiat", "model": "Ducato Camper", "base_value": 13000.0, "type": "ice"},
-	{"make": "Alfa Romeo", "model": "Giulietta QV", "base_value": 9000.0, "type": "ice"},
-	{"make": "Alfa Romeo", "model": "159 JTDM", "base_value": 3500.0, "type": "ice"},
-	{"make": "Alfa Romeo", "model": "Giulia Veloce", "base_value": 19000.0, "type": "ice"},
-	{"make": "Volvo", "model": "V70 D5", "base_value": 3500.0, "type": "ice"},
-	{"make": "Volvo", "model": "XC90 T8", "base_value": 24000.0, "type": "ev"},
-	{"make": "Volvo", "model": "C30 T5", "base_value": 5000.0, "type": "ice"},
-	{"make": "Jaguar", "model": "XF 3.0D S", "base_value": 9000.0, "type": "ice"},
-	{"make": "Jaguar", "model": "F-Type V6", "base_value": 28000.0, "type": "ice"},
-	{"make": "Jaguar", "model": "I-Pace EV400", "base_value": 27000.0, "type": "ev"},
-	{"make": "Land Rover", "model": "Defender 110", "base_value": 25000.0, "type": "ice"},
-	{"make": "Land Rover", "model": "Discovery 4 SDV6", "base_value": 12000.0, "type": "ice"},
-	{"make": "Land Rover", "model": "Freelander 2", "base_value": 3500.0, "type": "ice"},
-	{"make": "Land Rover", "model": "Range Rover Evoque", "base_value": 11000.0, "type": "ice"},
-	{"make": "Mini", "model": "John Cooper Works", "base_value": 9500.0, "type": "ice"},
-	{"make": "Mini", "model": "Countryman SD", "base_value": 8500.0, "type": "ice"},
-	{"make": "Mini", "model": "Cooper SE", "base_value": 17000.0, "type": "ev"},
-	{"make": "Porsche", "model": "Boxster 987", "base_value": 14000.0, "type": "ice"},
-	{"make": "Porsche", "model": "Macan S", "base_value": 22000.0, "type": "ice"},
-	{"make": "Porsche", "model": "911 Carrera 997", "base_value": 30000.0, "type": "ice"},
-	{"make": "Porsche", "model": "Taycan 4S", "base_value": 55000.0, "type": "ev"},
-	{"make": "Tesla", "model": "Model S 75D", "base_value": 28000.0, "type": "ev"},
-	{"make": "Tesla", "model": "Model Y Long Range", "base_value": 38000.0, "type": "ev"},
-	{"make": "Tesla", "model": "Model X 100D", "base_value": 40000.0, "type": "ev"},
-	{"make": "Lexus", "model": "IS250 F-Sport", "base_value": 5500.0, "type": "ice"},
-	{"make": "Lexus", "model": "RC F", "base_value": 32000.0, "type": "ice"},
-	{"make": "Lexus", "model": "CT200h", "base_value": 6500.0, "type": "ice"},
-	{"make": "Dacia", "model": "Duster Prestige", "base_value": 7500.0, "type": "ice"},
-	{"make": "Dacia", "model": "Sandero Stepway", "base_value": 5500.0, "type": "ice"},
-	{"make": "Suzuki", "model": "Swift Sport", "base_value": 6500.0, "type": "ice"},
-	{"make": "Suzuki", "model": "Jimny", "base_value": 10500.0, "type": "ice"},
-	{"make": "Jeep", "model": "Wrangler Rubicon", "base_value": 24000.0, "type": "ice"},
-	{"make": "Jeep", "model": "Renegade Limited", "base_value": 9500.0, "type": "ice"},
-	{"make": "Chevrolet", "model": "Corvette C6", "base_value": 28000.0, "type": "ice"},
-	{"make": "Chevrolet", "model": "Camaro SS", "base_value": 24000.0, "type": "ice"},
-	{"make": "Chrysler", "model": "300C CRD", "base_value": 5500.0, "type": "ice"},
-	{"make": "Saab", "model": "9-3 Aero", "base_value": 3000.0, "type": "ice"},
-	{"make": "Smart", "model": "Fortwo Brabus", "base_value": 4500.0, "type": "ice"},
-	{"make": "Mercedes-Benz", "model": "Sprinter 314", "base_value": 11000.0, "type": "ice"},
-	{"make": "VW", "model": "Transporter T6", "base_value": 17000.0, "type": "ice"},
-	{"make": "Ford", "model": "Transit Connect", "base_value": 6000.0, "type": "ice"}
-]
-
-const PART_POOL = {
-	"water_pump": {"cost": 300.0, "tool": "scanner"},
-	"ignition_coils": {"cost": 150.0, "tool": "scanner"},
-	"abs_sensor_wiring": {"cost": 90.0, "tool": "multimeter"},
-	"timing_chain": {"cost": 800.0, "tool": "scanner"},
-	"haldex_pump": {"cost": 450.0, "tool": "scanner"},
-	"oxygen_sensor_loom": {"cost": 200.0, "tool": "multimeter"},
-	"brake_lines": {"cost": 120.0, "tool": "scanner"},
-	"lambda_sensor": {"cost": 80.0, "tool": "multimeter"},
-	"exhaust_backbox": {"cost": 110.0, "tool": "scanner"},
-	"clutch_assembly": {"cost": 450.0, "tool": "scanner"},
-	"map_sensor": {"cost": 65.0, "tool": "scanner"},
-	"boost_solenoid_wiring": {"cost": 40.0, "tool": "multimeter"},
-	"pcv_valve": {"cost": 85.0, "tool": "scanner"},
-	"spark_plugs": {"cost": 45.0, "tool": "scanner"},
-	"alternator_loom": {"cost": 120.0, "tool": "multimeter"},
-	"onboard_charger": {"cost": 1200.0, "tool": "scanner"},
-	"front_upper_control_arm": {"cost": 180.0, "tool": "scanner"},
-	"hv_contactor_relay": {"cost": 350.0, "tool": "multimeter"},
-	"dpf_filter": {"cost": 550.0, "tool": "scanner"},
-	"egr_valve": {"cost": 190.0, "tool": "scanner"},
-	"glow_plug_harness": {"cost": 75.0, "tool": "multimeter"}
-}
-
-const FLUID_POOL = {
-	"engine_oil": {"name": "Engine Oil", "cost_per_unit": 20.0, "type": "ice"},
-	"coolant": {"name": "Engine Coolant", "cost_per_unit": 10.0, "type": "both"},
-	"brake_fluid": {"name": "Brake Fluid", "cost_per_unit": 15.0, "type": "both"},
-	"washer_fluid": {"name": "Washer Fluid", "cost_per_unit": 5.0, "type": "both"}
-}
+const LOCATIONS = GameCatalogs.LOCATIONS
+const CAR_TEMPLATES = GameCatalogs.CAR_TEMPLATES
+const PART_POOL = GameCatalogs.PART_POOL
+const FLUID_POOL = GameCatalogs.FLUID_POOL
 
 func _ready() -> void:
 	_ensure_garage_size()
@@ -522,7 +332,7 @@ func new_game() -> void:
 
 func launch_gameplay() -> void:
 	debug_mode = false
-	get_tree().change_scene_to_file("res://garage_hub.tscn")
+	get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB)
 
 func enter_debug_mode() -> void:
 	debug_mode = true
@@ -533,7 +343,7 @@ func enter_debug_mode() -> void:
 	garage_capacity = MAX_GARAGE_CAPACITY
 	if garage_cars.size() < garage_capacity:
 		_ensure_garage_size()
-	get_tree().change_scene_to_file("res://debug_mode.tscn")
+	get_tree().change_scene_to_file(ScenePaths.DEBUG_MODE)
 
 func exit_debug_mode() -> void:
 	debug_mode = false
@@ -551,7 +361,7 @@ func exit_debug_mode() -> void:
 		messages.clear()
 		part_inventory.clear()
 		pending_orders.clear()
-	get_tree().change_scene_to_file("res://main_menu.tscn")
+	get_tree().change_scene_to_file(ScenePaths.MAIN_MENU)
 
 func create_debug_car(template: Dictionary, opts: Dictionary = {}) -> Dictionary:
 	var year: int = int(opts.get("year", 2018))
@@ -1164,173 +974,23 @@ func setup_audio() -> void:
 	scrub_sound = load("res://sounds/scrub.wav")
 	_build_procedural_sfx()
 
-func _make_wav(samples: PackedFloat32Array, mix_rate: int = 22050) -> AudioStreamWAV:
-	var data := PackedByteArray()
-	data.resize(samples.size() * 2)
-	for i in range(samples.size()):
-		var v := clampi(int(round(clampf(samples[i], -1.0, 1.0) * 32767.0)), -32768, 32767)
-		data.encode_s16(i * 2, v)
-	var wav := AudioStreamWAV.new()
-	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = mix_rate
-	wav.stereo = false
-	wav.data = data
-	return wav
-
 func _build_procedural_sfx() -> void:
-	var sr := 22050
-	# Lift hydraulic whir/hum (0.40s)
-	var lift_s := PackedFloat32Array()
-	lift_s.resize(int(sr * 0.40))
-	for i in range(lift_s.size()):
-		var t := float(i) / float(sr)
-		var env := minf(1.0, t / 0.04) * minf(1.0, (0.40 - t) / 0.08)
-		lift_s[i] = (sin(TAU * (105.0 + t * 22.0) * t) * 0.30 + sin(TAU * 210.0 * t) * 0.14) * env
-	lift_sound = _make_wav(lift_s, sr)
-
-	# Hood metallic latch clunk (0.16s)
-	var hood_s := PackedFloat32Array()
-	hood_s.resize(int(sr * 0.16))
-	for i in range(hood_s.size()):
-		var t := float(i) / float(sr)
-		var freq := lerpf(185.0, 72.0, minf(1.0, t / 0.12))
-		var env := exp(-t * 24.0)
-		hood_s[i] = sin(TAU * freq * t) * 0.45 * env
-	hood_sound = _make_wav(hood_s, sr)
-
-	# Two-tone notification chime (0.24s)
-	var chime_s := PackedFloat32Array()
-	chime_s.resize(int(sr * 0.24))
-	for i in range(chime_s.size()):
-		var t := float(i) / float(sr)
-		var freq := 1046.5 if t < 0.10 else 1318.5
-		var local_t := t if t < 0.10 else (t - 0.10)
-		var env := minf(1.0, local_t / 0.01) * exp(-local_t * 14.0)
-		chime_s[i] = sin(TAU * freq * t) * 0.28 * env
-	chime_sound = _make_wav(chime_s, sr)
-
-	# Soft liquid trickle tick (0.16s)
-	var fluid_s := PackedFloat32Array()
-	fluid_s.resize(int(sr * 0.16))
-	var prev_n := 0.0
-	for i in range(fluid_s.size()):
-		var t := float(i) / float(sr)
-		var raw_n := sin(float(i) * 1.91) * cos(float(i) * 0.73)
-		prev_n = lerpf(prev_n, raw_n, 0.22)
-		var env := sin((t / 0.16) * PI)
-		fluid_s[i] = (prev_n * 0.26 + sin(TAU * (420.0 + sin(t * 48.0) * 110.0) * t) * 0.12) * env
-	fluid_sound = _make_wav(fluid_s, sr)
-
-	# Short buzz/scrape error (0.18s)
-	var err_s := PackedFloat32Array()
-	err_s.resize(int(sr * 0.18))
-	for i in range(err_s.size()):
-		var t := float(i) / float(sr)
-		var env := exp(-t * 12.0)
-		err_s[i] = (sin(TAU * 155.0 * t) * 0.28 + sin(TAU * 218.0 * t) * 0.22) * env
-	error_sound = _make_wav(err_s, sr)
-
-	# Crisp ratchet click (0.045s)
-	var rat_s := PackedFloat32Array()
-	rat_s.resize(int(sr * 0.045))
-	for i in range(rat_s.size()):
-		var t := float(i) / float(sr)
-		var env := exp(-t * 95.0)
-		var click := (1.0 if i < 6 else 0.0) * 0.35
-		rat_s[i] = (click + sin(TAU * 2400.0 * t) * 0.28 + sin(TAU * 3800.0 * t) * 0.18) * env
-	ratchet_sound = _make_wav(rat_s, sr)
-
-	# Metallic bolt pop into magnetic tray (0.11s)
-	var pop_s := PackedFloat32Array()
-	pop_s.resize(int(sr * 0.11))
-	for i in range(pop_s.size()):
-		var t := float(i) / float(sr)
-		var freq := lerpf(520.0, 980.0, minf(1.0, t / 0.09))
-		var env := minf(1.0, t / 0.005) * exp(-t * 28.0)
-		pop_s[i] = (sin(TAU * freq * t) * 0.35 + sin(TAU * freq * 1.9 * t) * 0.14) * env
-	bolt_pop_sound = _make_wav(pop_s, sr)
-
-	# Damped metallic part clunk (0.15s)
-	var clunk_s := PackedFloat32Array()
-	clunk_s.resize(int(sr * 0.15))
-	for i in range(clunk_s.size()):
-		var t := float(i) / float(sr)
-		var freq := lerpf(140.0, 58.0, minf(1.0, t / 0.12))
-		var env := exp(-t * 22.0)
-		clunk_s[i] = (sin(TAU * freq * t) * 0.52 + sin(TAU * (freq * 2.4) * t) * 0.18) * env
-	part_clunk_sound = _make_wav(clunk_s, sr)
-
-	# Torque wrench double metallic click-click (0.14s)
-	var tq_s := PackedFloat32Array()
-	tq_s.resize(int(sr * 0.14))
-	for i in range(tq_s.size()):
-		var t := float(i) / float(sr)
-		var e1 := exp(-t * 85.0)
-		var e2 := exp(-maxf(0.0, t - 0.055) * 90.0) if t >= 0.055 else 0.0
-		tq_s[i] = (sin(TAU * 1950.0 * t) * 0.32 + sin(TAU * 3100.0 * t) * 0.22) * (e1 + e2 * 0.85)
-	torque_click_sound = _make_wav(tq_s, sr)
-
-	# Plastic connector clip snap (0.08s)
-	var clip_s := PackedFloat32Array()
-	clip_s.resize(int(sr * 0.08))
-	for i in range(clip_s.size()):
-		var t := float(i) / float(sr)
-		var freq := lerpf(1600.0, 900.0, minf(1.0, t / 0.06))
-		var env := exp(-t * 52.0)
-		clip_s[i] = (sin(TAU * freq * t) * 0.34 + sin(TAU * freq * 0.5 * t) * 0.16) * env
-	plug_clip_sound = _make_wav(clip_s, sr)
-
-	# Electrical spark crackle + buzz (0.16s)
-	var spk_s := PackedFloat32Array()
-	spk_s.resize(int(sr * 0.16))
-	for i in range(spk_s.size()):
-		var t := float(i) / float(sr)
-		var env := exp(-t * 16.0)
-		var noise := sin(float(i) * 12.9898) * cos(float(i) * 78.233)
-		spk_s[i] = (noise * 0.34 + sin(TAU * 180.0 * t) * 0.22) * env
-	spark_sound = _make_wav(spk_s, sr)
-
-	# Starter motor cranking (0.72s)
-	var st_s := PackedFloat32Array()
-	st_s.resize(int(sr * 0.72))
-	for i in range(st_s.size()):
-		var t := float(i) / float(sr)
-		var pulse := pow(maxf(0.0, sin(TAU * 4.2 * t)), 2.2)
-		var env := minf(1.0, t / 0.04) * minf(1.0, (0.72 - t) / 0.08)
-		st_s[i] = (sin(TAU * (92.0 + pulse * 48.0) * t) * 0.36 + sin(TAU * 230.0 * t) * 0.16) * (0.28 + pulse * 0.72) * env
-	starter_sound = _make_wav(st_s, sr)
-
-	# Smooth engine idle purr (0.58s)
-	var idl_s := PackedFloat32Array()
-	idl_s.resize(int(sr * 0.58))
-	for i in range(idl_s.size()):
-		var t := float(i) / float(sr)
-		var env := minf(1.0, t / 0.05) * minf(1.0, (0.58 - t) / 0.08)
-		var chug := 0.72 + 0.28 * sin(TAU * 14.0 * t)
-		idl_s[i] = (sin(TAU * 62.0 * t) * 0.34 + sin(TAU * 124.0 * t) * 0.18 + sin(TAU * 186.0 * t) * 0.06) * chug * env
-	engine_idle_sound = _make_wav(idl_s, sr)
-
-	# Rough/misfiring engine idle (0.56s)
-	var rgh_s := PackedFloat32Array()
-	rgh_s.resize(int(sr * 0.56))
-	for i in range(rgh_s.size()):
-		var t := float(i) / float(sr)
-		var env := minf(1.0, t / 0.04) * minf(1.0, (0.56 - t) / 0.08)
-		var stumble := 0.25 if (t > 0.16 and t < 0.26) else (0.78 + 0.22 * sin(TAU * 11.0 * t))
-		rgh_s[i] = (sin(TAU * (52.0 + sin(t * 23.0) * 10.0) * t) * 0.36 + sin(TAU * 145.0 * t) * 0.16) * stumble * env
-	engine_rough_sound = _make_wav(rgh_s, sr)
-
-	# EV READY modern chime + soft inverter tone (0.48s)
-	var ev_s := PackedFloat32Array()
-	ev_s.resize(int(sr * 0.48))
-	for i in range(ev_s.size()):
-		var t := float(i) / float(sr)
-		var freq := 587.3 if t < 0.14 else 880.0
-		var local_t := t if t < 0.14 else (t - 0.14)
-		var chime_env := minf(1.0, local_t / 0.01) * exp(-local_t * 9.0)
-		var inv_env := minf(1.0, t / 0.06) * minf(1.0, (0.48 - t) / 0.12)
-		ev_s[i] = sin(TAU * freq * t) * 0.20 * chime_env + sin(TAU * (320.0 + t * 180.0) * t) * 0.10 * inv_env
-	ev_ready_sound = _make_wav(ev_s, sr)
+	var bank := ProceduralSfx.build_all()
+	lift_sound = bank["lift_sound"]
+	hood_sound = bank["hood_sound"]
+	chime_sound = bank["chime_sound"]
+	fluid_sound = bank["fluid_sound"]
+	error_sound = bank["error_sound"]
+	ratchet_sound = bank["ratchet_sound"]
+	bolt_pop_sound = bank["bolt_pop_sound"]
+	part_clunk_sound = bank["part_clunk_sound"]
+	torque_click_sound = bank["torque_click_sound"]
+	plug_clip_sound = bank["plug_clip_sound"]
+	spark_sound = bank["spark_sound"]
+	starter_sound = bank["starter_sound"]
+	engine_idle_sound = bank["engine_idle_sound"]
+	engine_rough_sound = bank["engine_rough_sound"]
+	ev_ready_sound = bank["ev_ready_sound"]
 
 func play_sound(type: String, pitch_jitter: float = 0.06, base_pitch: float = 1.0) -> void:
 	if mute_sfx or sfx_pool.is_empty():

@@ -23,8 +23,8 @@ func _ready() -> void:
 	computer_button.pressed.connect(_on_computer_pressed)
 	upgrade_garage_button.pressed.connect(_on_upgrade_garage_pressed)
 	end_day_button.pressed.connect(_on_end_day_pressed)
-	inventory_button.pressed.connect(func(): get_tree().change_scene_to_file("res://inventory.tscn"))
-	past_projects_button.pressed.connect(func(): get_tree().change_scene_to_file("res://past_projects.tscn"))
+	inventory_button.pressed.connect(func(): get_tree().change_scene_to_file(ScenePaths.INVENTORY))
+	past_projects_button.pressed.connect(func(): get_tree().change_scene_to_file(ScenePaths.PAST_PROJECTS))
 	_build_phase3_hub_ui()
 	update_ui()
 
@@ -48,7 +48,7 @@ func _build_phase3_hub_ui() -> void:
 		var dbg_btn := Button.new()
 		dbg_btn.text = "🛠 Debug Menu"
 		dbg_btn.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
-		dbg_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://debug_mode.tscn"))
+		dbg_btn.pressed.connect(func(): get_tree().change_scene_to_file(ScenePaths.DEBUG_MODE))
 		top_hbox.add_child(dbg_btn)
 		top_hbox.move_child(dbg_btn, menu_button.get_index())
 	sfx_toggle_btn = Button.new()
@@ -299,7 +299,7 @@ func _on_wait_hour_pressed() -> void:
 func _on_bay_pressed(bay_index: int) -> void:
 	Global.select_bay(bay_index)
 	if not Global.current_car.is_empty():
-		get_tree().change_scene_to_file("res://main.tscn")
+		get_tree().change_scene_to_file(ScenePaths.WORKSHOP)
 
 func _on_upgrade_garage_pressed() -> void:
 	if Global.upgrade_garage():
@@ -311,11 +311,11 @@ func _on_menu_pressed() -> void:
 		return
 	if Global.save_game():
 		Global.show_save_popup()
-	get_tree().change_scene_to_file("res://main_menu.tscn")
+	get_tree().change_scene_to_file(ScenePaths.MAIN_MENU)
 
 func _on_computer_pressed() -> void:
 	Global.return_to_workshop_from_market = false
-	get_tree().change_scene_to_file("res://marketplace.tscn")
+	get_tree().change_scene_to_file(ScenePaths.MARKETPLACE)
 
 func _on_end_day_pressed() -> void:
 	var summary := Global.end_day()

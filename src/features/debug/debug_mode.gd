@@ -1,15 +1,15 @@
 extends Control
 
-const InstallMinigameScript = preload("res://install_minigame.gd")
-const FluidMinigameScript = preload("res://fluid_minigame.gd")
-const DiagnosticMinigameScript = preload("res://diagnostic_minigame.gd")
-const IgnitionMinigameScript = preload("res://ignition_minigame.gd")
-const TimingChainMinigameScript = preload("res://timing_chain_minigame.gd")
-const DPFMinigameScript = preload("res://dpf_minigame.gd")
-const ExhaustMinigameScript = preload("res://exhaust_minigame.gd")
-const BrakeMinigameScript = preload("res://brake_minigame.gd")
-const ClutchMinigameScript = preload("res://clutch_minigame.gd")
-const Workshop3DScript = preload("res://workshop_3d.gd")
+const InstallMinigameScript = preload("res://src/features/minigames/install_minigame.gd")
+const FluidMinigameScript = preload("res://src/features/minigames/fluid_minigame.gd")
+const DiagnosticMinigameScript = preload("res://src/features/minigames/diagnostic_minigame.gd")
+const IgnitionMinigameScript = preload("res://src/features/minigames/ignition_minigame.gd")
+const TimingChainMinigameScript = preload("res://src/features/minigames/timing_chain_minigame.gd")
+const DPFMinigameScript = preload("res://src/features/minigames/dpf_minigame.gd")
+const ExhaustMinigameScript = preload("res://src/features/minigames/exhaust_minigame.gd")
+const BrakeMinigameScript = preload("res://src/features/minigames/brake_minigame.gd")
+const ClutchMinigameScript = preload("res://src/features/minigames/clutch_minigame.gd")
+const Workshop3DScript = preload("res://src/features/workshop/workshop_3d.gd")
 
 const WHEEL_STYLE_ORDER: Array[String] = ["stock", "sport_black", "bronze_rally", "chrome_vip"]
 
@@ -115,8 +115,8 @@ func _build_ui() -> void:
 	title_vbox.add_child(subtitle)
 
 	var ws_btn := _make_btn("Open 3D Workshop", func(): _open_workshop_with_current_bay())
-	var hub_btn := _make_btn("Garage Hub", func(): get_tree().change_scene_to_file("res://garage_hub.tscn"))
-	var mkt_btn := _make_btn("Marketplace", func(): get_tree().change_scene_to_file("res://marketplace.tscn"))
+	var hub_btn := _make_btn("Garage Hub", func(): get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB))
+	var mkt_btn := _make_btn("Marketplace", func(): get_tree().change_scene_to_file(ScenePaths.MARKETPLACE))
 	var exit_btn := _make_btn("Exit to Main Menu", func(): Global.exit_debug_mode())
 	exit_btn.add_theme_color_override("font_color", Color(1.0, 0.55, 0.5))
 	top_hbox.add_child(ws_btn)
@@ -730,13 +730,13 @@ func _spawn_configured_car(open_workshop: bool) -> void:
 	Global.player_energy = Global.max_energy
 	_set_status("Spawned %s into Bay %d with %d fault(s)." % [car["name"], bay_idx + 1, car["parts"].size()], Color(0.45, 1.0, 0.65))
 	if open_workshop:
-		get_tree().change_scene_to_file("res://main.tscn")
+		get_tree().change_scene_to_file(ScenePaths.WORKSHOP)
 
 func _open_workshop_with_current_bay() -> void:
 	if Global.current_car.is_empty():
 		_spawn_configured_car(true)
 	else:
-		get_tree().change_scene_to_file("res://main.tscn")
+		get_tree().change_scene_to_file(ScenePaths.WORKSHOP)
 
 func _load_from_active_bay() -> void:
 	var bay_idx := clampi(bay_option.selected, 0, Global.MAX_GARAGE_CAPACITY - 1)

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://df52l6p3x41k"]
 
-[ext_resource type="Script" uid="uid://dqe4vnv7dw7dr" path="res://garage_hub.gd" id="1_garage"]
+[ext_resource type="Script" uid="uid://dqe4vnv7dw7dr" path="res://src/features/garage_hub/garage_hub.gd" id="1_garage"]
 
 [node name="GarageHub" type="Control" unique_id=1124771741]
 layout_mode = 3

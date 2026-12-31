@@ -34,7 +34,7 @@ func _ready() -> void:
 	hbox.add_child(balance_label)
 	var back = Button.new()
 	back.text = " Back to Garage "
-	back.pressed.connect(func(): get_tree().change_scene_to_file("res://garage_hub.tscn"))
+	back.pressed.connect(func(): get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB))
 	hbox.add_child(back)
 
 	tabs = TabContainer.new()
@@ -162,7 +162,7 @@ func _populate_garage() -> void:
 		btn.text = "Work on Vehicle"
 		btn.pressed.connect(func():
 			Global.select_bay(i)
-			get_tree().change_scene_to_file("res://main.tscn"))
+			get_tree().change_scene_to_file(ScenePaths.WORKSHOP))
 		v.add_child(btn)
 
 func _populate_sales() -> void:

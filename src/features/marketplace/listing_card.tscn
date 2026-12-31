@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://c57polqcihe2d"]
 
-[ext_resource type="Script" uid="uid://i3djcwvpnk6v" path="res://listing_card.gd" id="1_jiy5d"]
+[ext_resource type="Script" uid="uid://i3djcwvpnk6v" path="res://src/features/marketplace/listing_card.gd" id="1_jiy5d"]
 [ext_resource type="Texture2D" uid="uid://cio8fdhh38dpd" path="res://sprites/car_placeholder.jpg" id="2_car_sprite"]
 
 [node name="ListingCard" type="Control" unique_id=2099194722]

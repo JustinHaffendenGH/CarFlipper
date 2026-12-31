@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dxy7uh571le3c"]
 
-[ext_resource type="Script" uid="uid://cavopgnujjai8" path="res://marketplace.gd" id="1_tdnfp"]
+[ext_resource type="Script" uid="uid://cavopgnujjai8" path="res://src/features/marketplace/marketplace.gd" id="1_tdnfp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
 content_margin_left = 20.0

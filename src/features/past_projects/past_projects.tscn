@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://0hs5auhre0rs"]
 
-[ext_resource type="Script" uid="uid://c7k62m6jew8bk" path="res://past_projects.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://c7k62m6jew8bk" path="res://src/features/past_projects/past_projects.gd" id="1_script"]
 
 [node name="PastProjects" type="Control" unique_id=1010534081]
 layout_mode = 3

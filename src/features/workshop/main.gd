@@ -51,17 +51,17 @@ const PART_COORDS = {
 @onready var offers_vbox: VBoxContainer = $CanvasLayer/Control/SellModal/Margin/VBox/OffersScroll/OffersVBox
 @onready var cancel_sell_button: Button = $CanvasLayer/Control/SellModal/Margin/VBox/CancelSellButton
 
-const FluidPanelScene = preload("res://fluid_panel.tscn")
-const InstallMinigameScript = preload("res://install_minigame.gd")
-const FluidMinigameScript = preload("res://fluid_minigame.gd")
-const DiagnosticMinigameScript = preload("res://diagnostic_minigame.gd")
-const IgnitionMinigameScript = preload("res://ignition_minigame.gd")
-const TimingChainMinigameScript = preload("res://timing_chain_minigame.gd")
-const DPFMinigameScript = preload("res://dpf_minigame.gd")
-const ExhaustMinigameScript = preload("res://exhaust_minigame.gd")
-const BrakeMinigameScript = preload("res://brake_minigame.gd")
-const ClutchMinigameScript = preload("res://clutch_minigame.gd")
-const Workshop3DScript = preload("res://workshop_3d.gd")
+const FluidPanelScene = preload(ScenePaths.FLUID_PANEL)
+const InstallMinigameScript = preload("res://src/features/minigames/install_minigame.gd")
+const FluidMinigameScript = preload("res://src/features/minigames/fluid_minigame.gd")
+const DiagnosticMinigameScript = preload("res://src/features/minigames/diagnostic_minigame.gd")
+const IgnitionMinigameScript = preload("res://src/features/minigames/ignition_minigame.gd")
+const TimingChainMinigameScript = preload("res://src/features/minigames/timing_chain_minigame.gd")
+const DPFMinigameScript = preload("res://src/features/minigames/dpf_minigame.gd")
+const ExhaustMinigameScript = preload("res://src/features/minigames/exhaust_minigame.gd")
+const BrakeMinigameScript = preload("res://src/features/minigames/brake_minigame.gd")
+const ClutchMinigameScript = preload("res://src/features/minigames/clutch_minigame.gd")
+const Workshop3DScript = preload("res://src/features/workshop/workshop_3d.gd")
 
 var active_minigame: Control = null
 var workshop_3d: SubViewportContainer = null
@@ -109,7 +109,7 @@ const WHEEL_STYLE_ORDER: Array[String] = ["stock", "sport_black", "bronze_rally"
 
 func _ready() -> void:
 	if Global.current_car.is_empty():
-		get_tree().call_deferred("change_scene_to_file", "res://garage_hub.tscn")
+		get_tree().call_deferred("change_scene_to_file", ScenePaths.GARAGE_HUB)
 		return
 	Global.unread_deliveries = 0
 		
@@ -165,7 +165,7 @@ func _ready() -> void:
 		var dbg_btn := Button.new()
 		dbg_btn.text = "🛠 Back to Debug Menu"
 		dbg_btn.add_theme_color_override("font_color", Color(1.0, 0.82, 0.35))
-		dbg_btn.pressed.connect(func(): get_tree().change_scene_to_file("res://debug_mode.tscn"))
+		dbg_btn.pressed.connect(func(): get_tree().change_scene_to_file(ScenePaths.DEBUG_MODE))
 		var sb_vbox := menu_btn.get_parent()
 		sb_vbox.add_child(dbg_btn)
 		sb_vbox.move_child(dbg_btn, menu_btn.get_index() + 1)
@@ -1155,16 +1155,16 @@ func _on_publish_ad_pressed() -> void:
 	Global.current_car.clear()
 	Global.save_game()
 	
-	get_tree().change_scene_to_file("res://garage_hub.tscn")
+	get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB)
 
 func _on_menu_button_pressed() -> void:
 	Global.save_game()
-	get_tree().change_scene_to_file("res://garage_hub.tscn")
+	get_tree().change_scene_to_file(ScenePaths.GARAGE_HUB)
 
 func _on_computer_clicked() -> void:
 	Global.save_game()
 	Global.return_to_workshop_from_market = true
-	get_tree().change_scene_to_file("res://marketplace.tscn")
+	get_tree().change_scene_to_file(ScenePaths.MARKETPLACE)
 
 func _on_bay_switch_requested(bay_index: int) -> void:
 	if bay_index == Global.active_bay_index:
@@ -1175,7 +1175,7 @@ func _on_bay_switch_requested(bay_index: int) -> void:
 		return
 	Global.save_game()
 	Global.select_bay(bay_index)
-	get_tree().change_scene_to_file("res://main.tscn")
+	get_tree().change_scene_to_file(ScenePaths.WORKSHOP)
 
 func try_consume_energy_and_time(energy_cost: float, time_mins: int) -> bool:
 	if Global.player_energy >= energy_cost:

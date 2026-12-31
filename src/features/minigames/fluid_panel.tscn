@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://dtdsqujkoyus7"]
 
-[ext_resource type="Script" uid="uid://b5xpyloroqsny" path="res://fluid_panel.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b5xpyloroqsny" path="res://src/features/minigames/fluid_panel.gd" id="1_script"]
 
 [node name="FluidPanel" type="PanelContainer" unique_id=1064728523]
 script = ExtResource("1_script")
