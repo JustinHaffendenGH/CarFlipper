@@ -341,7 +341,7 @@ func _format_money(amount: float) -> String:
 	return ("-£" if neg else "£") + out
 
 func refresh_ui() -> void:
-	var has_save := Global.has_save()
+	var has_save: bool = Global.has_save()
 	new_game_button.visible = has_save
 	save_button.disabled = not has_save
 
@@ -356,14 +356,14 @@ func refresh_ui() -> void:
 		rep_label.text = "★ %.1f Rep" % Global.trader_reputation
 		sold_label.text = "Sold: %d" % Global.past_projects.size()
 
-		var trend := Global.get_active_trend()
+		var trend: Dictionary = Global.get_active_trend()
 		if not trend.is_empty():
 			trend_label.visible = true
 			trend_label.text = "%s (%s)" % [str(trend.get("name", "Market")), str(trend.get("desc", ""))]
 		else:
 			trend_label.visible = false
 
-		var occupied := Global.get_occupied_bay_count()
+		var occupied: int = Global.get_occupied_bay_count()
 		if occupied == 0:
 			status_label.text = "Garage empty — check the marketplace for your next flip."
 		elif occupied == 1:
