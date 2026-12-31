@@ -641,7 +641,7 @@ func _populate_car_list() -> void:
 		var t_type := str(t.get("type", "ice"))
 		if fuel_filter != "all" and t_type != fuel_filter:
 			continue
-		var full_name := "%s %s" % [str(t.get("make", "")), str(t.get("model", ""))]
+		var full_name := str(t.get("model", ""))
 		if query != "" and not full_name.to_lower().contains(query):
 			continue
 		filtered_templates.append(t)
@@ -658,8 +658,7 @@ func _on_car_selected(index: int) -> void:
 		return
 	selected_template = filtered_templates[index]
 	var tag := "EV" if str(selected_template.get("type", "ice")) == "ev" else "ICE"
-	selected_car_label.text = "%s %s  (%s • Base £%d)" % [
-		str(selected_template.get("make", "")),
+	selected_car_label.text = "%s  (%s • Base £%d)" % [
 		str(selected_template.get("model", "")),
 		tag,
 		int(selected_template.get("base_value", 0))

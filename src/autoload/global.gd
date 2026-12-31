@@ -171,15 +171,12 @@ func _normalize_car(car: Dictionary) -> void:
 
 func _detect_body_type(car: Dictionary) -> String:
 	var model_str := str(car.get("model", car.get("name", ""))).to_lower()
-	for kw in ["transit", "vivaro", "berlingo", "sprinter", "transporter", "ducato", "van", "hilux", "l200", "ranger"]:
-		if model_str.contains(kw):
-			return "van"
-	for kw in ["coup", "tt", "350z", "370z", "gt86", "brz", "mx-5", "rx-8", "s2000", "mustang", "911", "boxster", "f-type", "corvette", "camaro", "rc f", "slk", "m3", "scirocco"]:
-		if model_str.contains(kw):
-			return "coupe"
-	for kw in ["model 3", "model s", "model y", "model x", "insignia", "c220", "e350", "a4", "passat", "mondeo", "octavia", "superb", "xf", "is250", "giulia", "v70", "range rover", "cayenne", "macan", "discovery", "freelander", "evoque", "defender", "qashqai", "cx-5", "forester", "tucson", "sportage", "duster", "wrangler", "renegade", "300c", "9-3", "e-tron", "xc90", "i-pace", "taycan"]:
-		if model_str.contains(kw):
-			return "sedan"
+	if model_str.contains("van"):
+		return "van"
+	if model_str.contains("coup"):
+		return "coupe"
+	if model_str.contains("sedan") or model_str.contains("saloon"):
+		return "sedan"
 	return "hatchback"
 
 func has_upgrade(id: String) -> bool:
@@ -430,7 +427,7 @@ func create_debug_car(template: Dictionary, opts: Dictionary = {}) -> Dictionary
 
 	var asking_price: float = maxf(450.0, snappedf(base_resale - total_repair_cost * 0.6, 10.0))
 	var car_id := "dbg_" + str(Time.get_ticks_msec()) + "_" + str(randi() % 9999)
-	var car_name := "%d %s %s" % [year, str(template.get("make", "")), str(template.get("model", ""))]
+	var car_name := str(template.get("model", "Hatchback"))
 	var car := {
 		"id": car_id,
 		"title": car_name + " [DEBUG]",
@@ -592,7 +589,7 @@ func generate_car() -> Dictionary:
 		base_resale -= spot_value # Scale value deduction with vehicle price
 	base_resale = maxf(500.0, base_resale)
 	
-	var car_name = str(year) + " " + template["make"] + " " + template["model"]
+	var car_name := str(template.get("model", "Hatchback"))
 	var statuses = ["Spares or Repair", "Project", "Needs TLC", "Non Runner", "MOT Failure"]
 	var title = car_name + " - " + statuses[randi() % statuses.size()]
 	if source_type == "salvage_auction":
@@ -602,13 +599,7 @@ func generate_car() -> Dictionary:
 
 	
 	var base_notes = []
-	if template["make"] in ["Renault", "Peugeot", "Hyundai", "Toyota", "Mini", "Citroen", "Fiat", "Kia", "Dacia", "Suzuki", "Seat", "Skoda", "Smart"]:
-		base_notes = [
-			"Great little learner car, but I've outgrown it. Few issues as expected.",
-			"Cheap runner, selling due to upgrading. Needs a bit of TLC.",
-			"Wife's old car, bought her a new one. Has some faults."
-		]
-	elif template["model"] in ["Transit Custom", "Transit Connect", "Vivaro Van", "Berlingo Van", "Sprinter 314", "Transporter T6", "Ducato Camper"]:
+	if str(template.get("model", "")).to_lower() == "van":
 		base_notes = [
 			"Old work van. Surplus to requirements. Starts and drives but needs sorting.",
 			"Used for courier work, high mileage but engine is sweet. Dash lights on though.",
@@ -619,12 +610,6 @@ func generate_car() -> Dictionary:
 			"Upgrading to a newer EV. Selling this cheap as it needs some work.",
 			"Changed jobs, no longer have a charger at work. Warning light on.",
 			"Love the car but needs repairs I can't afford right now."
-		]
-	elif template["make"] in ["BMW", "Audi", "Mercedes-Benz", "Porsche", "Land Rover", "Jaguar", "Lexus", "Alfa Romeo", "Volvo"]:
-		base_notes = [
-			"Reluctant sale. Too expensive for me to maintain now. Selling as seen.",
-			"Fast car but needs someone with the time and money to fix it properly.",
-			"Selling due to needing a more practical family car. Needs TLC."
 		]
 	else:
 		base_notes = [

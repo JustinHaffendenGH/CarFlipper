@@ -1250,8 +1250,7 @@ func _setup_hood_pivot() -> void:
 		return
 	var found_hood := _find_mesh_by_name(car_instance, "CarHood")
 	if not found_hood or not found_hood.mesh:
-		if not (current_body_type in ["insignia", "jimny", "ford_ka", "chrysler_300c", "audi_etron", "citroen_c1"]):
-			push_warning("Hood mesh not found on " + current_body_type)
+		push_warning("Hood mesh not found on " + current_body_type)
 		return
 	var aabb := found_hood.mesh.get_aabb()
 	# In Godot (Y-up, -Z forward), the rear hinge edge of the hood is at max Z
@@ -1308,30 +1307,6 @@ func _rebuild_engine_bay() -> void:
 			bay_z = -1.44
 			bay_y = 0.54
 			bay_scale = Vector3(1.02, 1.0, 1.05)
-		"insignia":
-			bay_z = -1.56
-			bay_y = 0.60
-			bay_scale = Vector3(1.04, 1.06, 1.10)
-		"jimny":
-			bay_z = -1.16
-			bay_y = 0.68
-			bay_scale = Vector3(0.92, 1.0, 0.82)
-		"ford_ka":
-			bay_z = -1.24
-			bay_y = 0.56
-			bay_scale = Vector3(0.95, 1.0, 0.88)
-		"chrysler_300c":
-			bay_z = -1.62
-			bay_y = 0.60
-			bay_scale = Vector3(1.08, 1.04, 1.12)
-		"audi_etron":
-			bay_z = -1.58
-			bay_y = 0.54
-			bay_scale = Vector3(1.06, 1.02, 1.08)
-		"citroen_c1":
-			bay_z = -1.10
-			bay_y = 0.54
-			bay_scale = Vector3(0.92, 1.0, 0.78)
 		"van":
 			bay_z = -1.89
 			bay_y = 0.72
@@ -2894,35 +2869,6 @@ func _setup_vehicle_lights_and_exhaust() -> void:
 			_taillight_omnis.append(omni)
 
 	_exhaust_tip_node = _find_mesh_by_name(car_instance, "ExhaustTip")
-	if current_body_type == "insignia":
-		if _headlight_spots.is_empty():
-			for side in [-1.0, 1.0]:
-				var spot := SpotLight3D.new()
-				spot.light_color = Color(1.0, 0.95, 0.84)
-				spot.light_energy = 5.5
-				spot.spot_range = 9.0
-				spot.spot_angle = 36.0
-				spot.visible = false
-				spot.position = Vector3(side * 0.66, 0.72, -2.22)
-				spot.rotation_degrees = Vector3(-8.0, 0.0, 0.0)
-				car_instance.add_child(spot)
-				_headlight_spots.append(spot)
-		if _taillight_omnis.is_empty():
-			for side in [-1.0, 1.0]:
-				var omni := OmniLight3D.new()
-				omni.light_color = Color(1.0, 0.14, 0.10)
-				omni.light_energy = 1.6
-				omni.omni_range = 2.6
-				omni.visible = false
-				omni.position = Vector3(side * 0.62, 0.92, 2.36)
-				car_instance.add_child(omni)
-				_taillight_omnis.append(omni)
-		if not is_instance_valid(_exhaust_tip_node):
-			var ex_marker := Node3D.new()
-			ex_marker.name = "ExhaustTip"
-			ex_marker.position = Vector3(0.48, 0.24, 2.38)
-			car_instance.add_child(ex_marker)
-			_exhaust_tip_node = ex_marker
 	set_vehicle_lights(0, false)
 	set_vehicle_exhaust(false, "clean", 1.0)
 

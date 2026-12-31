@@ -15,24 +15,12 @@ const EXHAUST_FIT_BY_BODY := {
 	"hatchback": {"exhaust_y": 0.19, "dpf_z": 0.10, "mp_scale_z": 0.88},
 	"coupe": {"exhaust_y": 0.17, "dpf_z": 0.15, "mp_scale_z": 1.00},
 	"sedan": {"exhaust_y": 0.19, "dpf_z": 0.16, "mp_scale_z": 1.04},
-	"insignia": {"exhaust_y": 0.19, "dpf_z": 0.16, "mp_scale_z": 1.06},
-	"jimny": {"exhaust_y": 0.28, "dpf_z": 0.05, "mp_scale_z": 0.84},
-	"ford_ka": {"exhaust_y": 0.20, "dpf_z": 0.08, "mp_scale_z": 0.86},
-	"chrysler_300c": {"exhaust_y": 0.19, "dpf_z": 0.18, "mp_scale_z": 1.12},
-	"audi_etron": {"exhaust_y": 0.17, "dpf_z": 0.16, "mp_scale_z": 1.06},
-	"citroen_c1": {"exhaust_y": 0.19, "dpf_z": 0.06, "mp_scale_z": 0.80},
 	"van": {"exhaust_y": 0.25, "dpf_z": 0.15, "mp_scale_z": 1.18},
 }
 const BODY_MODEL_PATHS := {
 	"hatchback": "res://models/hatchback.glb",
 	"coupe": "res://models/coupe.glb",
 	"sedan": "res://models/sedan.glb",
-	"insignia": "res://models/vauxhall_insignia.glb",
-	"jimny": "res://models/suzuki_jimny.glb",
-	"ford_ka": "res://models/ford_ka.glb",
-	"chrysler_300c": "res://models/chrysler_300c.glb",
-	"audi_etron": "res://models/audi_etron.glb",
-	"citroen_c1": "res://models/citroen_c1.glb",
 	"van": "res://models/van.glb",
 }
 
@@ -78,18 +66,10 @@ const JACK_POINTS_BY_BODY := {
 	"hatchback": {"x": 0.72, "z_front": -0.72, "z_rear": 0.72, "chassis_y": 0.20, "half_w": 0.87, "half_l": 1.95},
 	"coupe": {"x": 0.76, "z_front": -0.82, "z_rear": 0.82, "chassis_y": 0.18, "half_w": 0.91, "half_l": 2.15},
 	"sedan": {"x": 0.74, "z_front": -0.86, "z_rear": 0.86, "chassis_y": 0.20, "half_w": 0.88, "half_l": 2.21},
-	"insignia": {"x": 0.78, "z_front": -0.88, "z_rear": 0.88, "chassis_y": 0.17, "half_w": 0.95, "half_l": 2.42},
-	"jimny": {"x": 0.68, "z_front": -0.68, "z_rear": 0.68, "chassis_y": 0.28, "half_w": 0.89, "half_l": 1.84},
-	"ford_ka": {"x": 0.70, "z_front": -0.70, "z_rear": 0.70, "chassis_y": 0.20, "half_w": 0.95, "half_l": 1.94},
-	"chrysler_300c": {"x": 0.82, "z_front": -0.92, "z_rear": 0.92, "chassis_y": 0.19, "half_w": 1.10, "half_l": 2.52},
-	"audi_etron": {"x": 0.80, "z_front": -0.90, "z_rear": 0.90, "chassis_y": 0.16, "half_w": 1.07, "half_l": 2.49},
-	"citroen_c1": {"x": 0.68, "z_front": -0.66, "z_rear": 0.66, "chassis_y": 0.18, "half_w": 0.95, "half_l": 1.74},
 	"van": {"x": 0.80, "z_front": -0.98, "z_rear": 0.98, "chassis_y": 0.32, "half_w": 0.96, "half_l": 2.36},
 }
 
-const BODY_MODEL_OFFSETS := {
-	"insignia": Vector3(0.0, -0.025, 0.0),
-}
+const BODY_MODEL_OFFSETS := {}
 
 
 const PAINT_PALETTE: Array[Color] = [
@@ -182,29 +162,13 @@ static func get_part_zone(part_name: String) -> String:
 
 static func detect_body_type(car: Dictionary) -> String:
 	var model_str := str(car.get("model", car.get("name", ""))).to_lower()
-	for kw in ["transit", "vivaro", "berlingo", "sprinter", "transporter", "ducato", "van", "hilux", "l200", "ranger"]:
-		if model_str.contains(kw):
-			return "van"
-	for kw in ["coup", "tt", "350z", "370z", "gt86", "brz", "mx-5", "rx-8", "s2000", "mustang", "911", "boxster", "f-type", "corvette", "camaro", "rc f", "slk", "m3", "scirocco"]:
-		if model_str.contains(kw):
-			return "coupe"
-	for kw in ["model 3", "model s", "model y", "model x", "insignia", "c220", "e350", "a4", "passat", "mondeo", "octavia", "superb", "xf", "is250", "giulia", "v70", "range rover", "cayenne", "macan", "discovery", "freelander", "evoque", "defender", "qashqai", "cx-5", "forester", "tucson", "sportage", "duster", "wrangler", "renegade", "300c", "9-3", "e-tron", "xc90", "i-pace", "taycan"]:
-		if model_str.contains(kw):
-			return "sedan"
+	if model_str.contains("van"):
+		return "van"
+	if model_str.contains("coup"):
+		return "coupe"
+	if model_str.contains("sedan") or model_str.contains("saloon"):
+		return "sedan"
 	return "hatchback"
 
 static func detect_model_key(car: Dictionary) -> String:
-	var model_str := str(car.get("model", car.get("name", ""))).to_lower()
-	if model_str.contains("insignia"):
-		return "insignia"
-	if model_str.contains("jimny"):
-		return "jimny"
-	if (model_str.contains("ford") and model_str.contains("ka")) or model_str.begins_with("ka ") or model_str.contains(" ka "):
-		return "ford_ka"
-	if model_str.contains("300c"):
-		return "chrysler_300c"
-	if model_str.contains("e-tron"):
-		return "audi_etron"
-	if (model_str.contains("citroen") and model_str.contains("c1")) or model_str.begins_with("c1 ") or model_str.contains(" c1 "):
-		return "citroen_c1"
 	return detect_body_type(car)

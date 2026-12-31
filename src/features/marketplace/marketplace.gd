@@ -622,11 +622,16 @@ func _populate_site_listings() -> void:
 	apply_filters()
 
 func _car_make(car: Dictionary) -> String:
-	if car.has("make"):
-		return car["make"]
+	var m := str(car.get("make", "")).strip_edges()
+	if m != "":
+		return m
+	var model := str(car.get("model", "")).strip_edges()
+	if model != "":
+		return model
 	for t in Global.CAR_TEMPLATES:
-		if car.get("name", "").contains(t["make"]):
-			return t["make"]
+		var t_make := str(t.get("make", "")).strip_edges()
+		if t_make != "" and car.get("name", "").contains(t_make):
+			return t_make
 	return "Other"
 
 func _car_fuel(car: Dictionary) -> String:

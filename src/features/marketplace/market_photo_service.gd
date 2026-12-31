@@ -6,7 +6,7 @@ signal photo_set_ready(cache_key: String, textures: Array)
 
 const CACHE_DIR := "user://market_photos_v3"
 const RENDER_SIZE := Vector2i(640, 384)
-const SPECIAL_3D_MODELS := ["jimny", "insignia", "ford_ka", "chrysler_300c", "audi_etron", "citroen_c1"]
+const SPECIAL_3D_MODELS: Array[String] = []
 
 const SHOT_DEFS: Array = [
 	{"id": "front_3q", "label": "Front 3/4 View"},
