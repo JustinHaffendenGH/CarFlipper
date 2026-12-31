@@ -1,0 +1,303 @@
+[gd_scene format=3 uid="uid://dwayc0mi3g33k"]
+
+[node name="MainMenu" type="Control" unique_id=991139420]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BackdropBase" type="ColorRect" parent="." unique_id=2007192059]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0431373, 0.054902, 0.0784314, 1)
+
+[node name="ShowroomContainer" type="SubViewportContainer" parent="." unique_id=1812039401]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+stretch = true
+
+[node name="ShowroomViewport" type="SubViewport" parent="ShowroomContainer" unique_id=1812039402]
+own_world_3d = true
+handle_input_locally = false
+msaa_3d = 2
+size = Vector2i(1920, 1080)
+render_target_update_mode = 4
+
+[node name="GradientScrim" type="TextureRect" parent="." unique_id=1812039403]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="VignetteScrim" type="TextureRect" parent="." unique_id=1812039404]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+
+[node name="MenuMargin" type="MarginContainer" parent="." unique_id=724242672]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 88
+theme_override_constants/margin_top = 56
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 44
+
+[node name="RootVBox" type="VBoxContainer" parent="MenuMargin" unique_id=1393992939]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="CenterHBox" type="HBoxContainer" parent="MenuMargin/RootVBox" unique_id=1812039405]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LeftColumn" type="VBoxContainer" parent="MenuMargin/RootVBox/CenterHBox" unique_id=1812039406]
+custom_minimum_size = Vector2(450, 0)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_constants/separation = 22
+
+[node name="HeaderBox" type="VBoxContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn" unique_id=1812039407]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="KickerLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/HeaderBox" unique_id=1812039408]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+theme_override_font_sizes/font_size = 13
+text = "UK USED CAR RESTORATION SIMULATOR"
+
+[node name="TitleLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/HeaderBox" unique_id=1529634486]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.968627, 0.980392, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.65)
+theme_override_constants/shadow_offset_x = 0
+theme_override_constants/shadow_offset_y = 4
+theme_override_font_sizes/font_size = 62
+text = "CAR FLIPPER"
+
+[node name="AccentBar" type="ColorRect" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/HeaderBox" unique_id=1812039409]
+custom_minimum_size = Vector2(84, 4)
+layout_mode = 2
+size_flags_horizontal = 0
+color = Color(0.305882, 0.658824, 0.870588, 1)
+
+[node name="SubtitleLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/HeaderBox" unique_id=693461354]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.658824, 0.709804, 0.788235, 1)
+theme_override_font_sizes/font_size = 16
+text = "Buy rough runners, diagnose faults, restore in the bay, and flip for profit."
+autowrap_mode = 2
+
+[node name="ProfileCard" type="PanelContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn" unique_id=1812039410]
+layout_mode = 2
+
+[node name="ProfileMargin" type="MarginContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard" unique_id=1812039411]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 16
+
+[node name="ProfileVBox" type="VBoxContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin" unique_id=1812039412]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ProfileHeaderRow" type="HBoxContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox" unique_id=1812039413]
+layout_mode = 2
+
+[node name="ProfileBadge" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox/ProfileHeaderRow" unique_id=1812039414]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.305882, 0.658824, 0.870588, 1)
+theme_override_font_sizes/font_size = 12
+text = "ACTIVE CAREER"
+
+[node name="DayLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox/ProfileHeaderRow" unique_id=1812039415]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+theme_override_font_sizes/font_size = 12
+text = "DAY 1"
+
+[node name="MoneyLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox" unique_id=1812039416]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.337255, 0.843137, 0.572549, 1)
+theme_override_font_sizes/font_size = 30
+text = "£5,000"
+
+[node name="StatusLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox" unique_id=845483201]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.847059, 0.878431, 0.921569, 1)
+theme_override_font_sizes/font_size = 15
+text = "Start a new career to receive your first £5,000 budget."
+autowrap_mode = 2
+
+[node name="MetaRow" type="HBoxContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox" unique_id=1812039417]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="RepLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox/MetaRow" unique_id=1812039418]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.94902, 0.756863, 0.305882, 1)
+theme_override_font_sizes/font_size = 13
+text = "★ 2.5 Rep"
+
+[node name="SoldLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox/MetaRow" unique_id=1812039419]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.658824, 0.709804, 0.788235, 1)
+theme_override_font_sizes/font_size = 13
+text = "Sold: 0"
+
+[node name="TrendLabel" type="Label" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ProfileCard/ProfileMargin/ProfileVBox" unique_id=1812039420]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.68, 0.78, 1)
+theme_override_font_sizes/font_size = 13
+text = "Market: Balanced"
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn" unique_id=108324815]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="PrimaryButton" type="Button" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ButtonsVBox" unique_id=2066541691]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Continue Career"
+
+[node name="NewGameButton" type="Button" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ButtonsVBox" unique_id=1010158175]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "New Game"
+
+[node name="SecondaryRow" type="HBoxContainer" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ButtonsVBox" unique_id=1812039421]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="SaveButton" type="Button" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ButtonsVBox/SecondaryRow" unique_id=576195734]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 14
+text = "Save Game"
+
+[node name="DebugButton" type="Button" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ButtonsVBox/SecondaryRow" unique_id=1892345612]
+custom_minimum_size = Vector2(0, 42)
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+theme_override_font_sizes/font_size = 14
+text = "🛠 Debug Mode"
+
+[node name="ExitButton" type="Button" parent="MenuMargin/RootVBox/CenterHBox/LeftColumn/ButtonsVBox" unique_id=1602824596]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.75, 0.82, 1)
+theme_override_font_sizes/font_size = 14
+text = "Exit Game"
+
+[node name="FooterRow" type="HBoxContainer" parent="MenuMargin/RootVBox" unique_id=1812039422]
+layout_mode = 2
+theme_override_constants/separation = 18
+
+[node name="VersionLabel" type="Label" parent="MenuMargin/RootVBox/FooterRow" unique_id=997987517]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.56, 0.65, 1)
+theme_override_font_sizes/font_size = 13
+text = "v0.1 Prototype"
+
+[node name="SfxToggleButton" type="Button" parent="MenuMargin/RootVBox/FooterRow" unique_id=1812039423]
+custom_minimum_size = Vector2(110, 34)
+layout_mode = 2
+theme_override_font_sizes/font_size = 13
+text = "🔊 SFX: ON"
+
+[node name="ConfirmBackdrop" type="ColorRect" parent="." unique_id=1812039424]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.03, 0.05, 0.74)
+
+[node name="ConfirmCenter" type="CenterContainer" parent="ConfirmBackdrop" unique_id=1812039425]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="ConfirmModal" type="PanelContainer" parent="ConfirmBackdrop/ConfirmCenter" unique_id=731996824]
+custom_minimum_size = Vector2(460, 0)
+layout_mode = 2
+
+[node name="ModalMargin" type="MarginContainer" parent="ConfirmBackdrop/ConfirmCenter/ConfirmModal" unique_id=1812039426]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 26
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 26
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ConfirmBackdrop/ConfirmCenter/ConfirmModal/ModalMargin" unique_id=1744850731]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ModalTitle" type="Label" parent="ConfirmBackdrop/ConfirmCenter/ConfirmModal/ModalMargin/VBoxContainer" unique_id=527435582]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.956863, 0.968627, 0.980392, 1)
+theme_override_font_sizes/font_size = 22
+text = "Start New Career?"
+horizontal_alignment = 1
+
+[node name="ModalMessage" type="Label" parent="ConfirmBackdrop/ConfirmCenter/ConfirmModal/ModalMargin/VBoxContainer" unique_id=420877618]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.76, 0.8, 0.86, 1)
+theme_override_font_sizes/font_size = 15
+text = "You already have an existing save. Starting a new career will reset your bank to £5,000 and clear your current garage."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ConfirmBackdrop/ConfirmCenter/ConfirmModal/ModalMargin/VBoxContainer" unique_id=420491465]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="ConfirmNoButton" type="Button" parent="ConfirmBackdrop/ConfirmCenter/ConfirmModal/ModalMargin/VBoxContainer/HBoxContainer" unique_id=684829686]
+custom_minimum_size = Vector2(160, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Cancel"
+
+[node name="ConfirmYesButton" type="Button" parent="ConfirmBackdrop/ConfirmCenter/ConfirmModal/ModalMargin/VBoxContainer/HBoxContainer" unique_id=1230966184]
+custom_minimum_size = Vector2(180, 44)
+layout_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Yes, Start Fresh"

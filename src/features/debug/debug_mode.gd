@@ -37,6 +37,8 @@ var polish_slider: HSlider
 var polish_label: Label
 var wheel_option: OptionButton
 var dirt_spin: SpinBox
+var dirt_style_option: OptionButton
+var dirt_zone_option: OptionButton
 var fluid_preset_option: OptionButton
 var pre_scanned_check: CheckBox
 var auto_parts_check: CheckBox
@@ -343,7 +345,51 @@ func _build_car_config_col(parent: HBoxContainer) -> void:
 	auto_parts_check = CheckBox.new()
 	auto_parts_check.text = "Auto-give matching parts"
 	auto_parts_check.button_pressed = true
-	toggles_hbox.add_child(auto_parts_check)
+	var auto_parts_check_spacer := auto_parts_check
+	toggles_hbox.add_child(auto_parts_check_spacer)
+
+	# Dirt style tester row for active bay car
+	var dirt_test_hbox := HBoxContainer.new()
+	dirt_test_hbox.add_theme_constant_override("separation", 8)
+	v.add_child(dirt_test_hbox)
+
+	dirt_test_hbox.add_child(_make_field_label("Dirt Tester:"))
+	dirt_style_option = OptionButton.new()
+	dirt_style_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in range(WorkshopCatalog.DIRT_STYLES.size()):
+		var st_name: String = str(WorkshopCatalog.DIRT_STYLES[i].get("name", "dirt_%d" % i)).replace("_", " ").capitalize()
+		dirt_style_option.add_item("%d: %s" % [i, st_name], i)
+		dirt_style_option.set_item_metadata(i, i)
+	dirt_test_hbox.add_child(dirt_style_option)
+
+	dirt_zone_option = OptionButton.new()
+	var zone_items := [
+		["Auto Zone", "auto"],
+		["Hood", "hood"],
+		["Left Side", "left_side"],
+		["Right Side", "right_side"],
+		["Roof", "roof"],
+		["Rear", "rear"],
+	]
+	for zi in range(zone_items.size()):
+		dirt_zone_option.add_item(zone_items[zi][0], zi)
+		dirt_zone_option.set_item_metadata(zi, zone_items[zi][1])
+	dirt_test_hbox.add_child(dirt_zone_option)
+
+	var add_one_dirt_btn := Button.new()
+	add_one_dirt_btn.text = "+ Add One"
+	add_one_dirt_btn.pressed.connect(_add_single_dirt_to_active_bay)
+	dirt_test_hbox.add_child(add_one_dirt_btn)
+
+	var add_all_dirt_btn := Button.new()
+	add_all_dirt_btn.text = "Add All 10 Styles"
+	add_all_dirt_btn.pressed.connect(_add_all_dirt_styles_to_active_bay)
+	dirt_test_hbox.add_child(add_all_dirt_btn)
+
+	var clear_dirt_btn := Button.new()
+	clear_dirt_btn.text = "Clear Dirt"
+	clear_dirt_btn.pressed.connect(_clear_dirt_on_active_bay)
+	dirt_test_hbox.add_child(clear_dirt_btn)
 
 	# Faults header + presets
 	var fault_hdr_hbox := HBoxContainer.new()
@@ -774,6 +820,87 @@ func _apply_issues_to_active_bay() -> void:
 	car["multimeter_used"] = pre_scanned_check.button_pressed
 	car["is_fully_repaired"] = new_faults.is_empty()
 	_set_status("Applied %d fault(s) to %s in Bay %d." % [new_faults.size(), str(car.get("name", "Car")), bay_idx + 1], Color(0.45, 1.0, 0.65))
+
+func _pick_debug_dirt_zone(variant_idx: int) -> String:
+	var sel := str(dirt_zone_option.get_item_metadata(dirt_zone_option.selected))
+	if sel != "auto":
+		return sel
+	if variant_idx in WorkshopCatalog.DIRT_SIDE_VARIANTS and not (variant_idx in WorkshopCatalog.DIRT_TOP_VARIANTS):
+		var side_zones := ["left_side", "right_side", "rear"]
+		return side_zones[randi() % side_zones.size()]
+	if variant_idx in WorkshopCatalog.DIRT_TOP_VARIANTS and not (variant_idx in WorkshopCatalog.DIRT_SIDE_VARIANTS):
+		var top_zones := ["hood", "roof"]
+		return top_zones[randi() % top_zones.size()]
+	var all_zones := ["hood", "left_side", "right_side", "roof", "rear"]
+	return all_zones[randi() % all_zones.size()]
+
+func _add_single_dirt_to_active_bay() -> void:
+	var bay_idx := clampi(bay_option.selected, 0, Global.MAX_GARAGE_CAPACITY - 1)
+	Global.select_bay(bay_idx)
+	if Global.current_car.is_empty():
+		_set_status("Bay %d is empty — spawn a car first!" % (bay_idx + 1), Color.YELLOW)
+		return
+	var car: Dictionary = Global.current_car
+	if not car.has("dirt_spots") or not (car["dirt_spots"] is Array):
+		car["dirt_spots"] = []
+	var spots: Array = car["dirt_spots"]
+	var variant_idx := int(dirt_style_option.get_item_metadata(dirt_style_option.selected))
+	var zone := _pick_debug_dirt_zone(variant_idx)
+	spots.append({
+		"x": randf_range(0.18, 0.82),
+		"y": randf_range(0.18, 0.82),
+		"health": 1.0,
+		"zone": zone,
+		"variant": variant_idx,
+	})
+	car["showroom_bonus_awarded"] = false
+	dirt_spin.value = minf(float(spots.size()), dirt_spin.max_value)
+	var st_name: String = str(WorkshopCatalog.DIRT_STYLES[variant_idx].get("name", "dirt_%d" % variant_idx)).replace("_", " ").capitalize()
+	_set_status("Added '%s' to %s (%s) — %d total spot(s)." % [st_name, zone.replace("_", " "), str(car.get("name", "Car")), spots.size()], Color(0.45, 1.0, 0.65))
+
+func _add_all_dirt_styles_to_active_bay() -> void:
+	var bay_idx := clampi(bay_option.selected, 0, Global.MAX_GARAGE_CAPACITY - 1)
+	Global.select_bay(bay_idx)
+	if Global.current_car.is_empty():
+		_set_status("Bay %d is empty — spawn a car first!" % (bay_idx + 1), Color.YELLOW)
+		return
+	var car: Dictionary = Global.current_car
+	var placements := [
+		{"variant": 0, "zone": "left_side",  "x": 0.30, "y": 0.42}, # road_film
+		{"variant": 1, "zone": "hood",       "x": 0.32, "y": 0.40}, # fine_dust
+		{"variant": 2, "zone": "rear",       "x": 0.50, "y": 0.42}, # oily_grime
+		{"variant": 3, "zone": "left_side",  "x": 0.68, "y": 0.48}, # dried_mud_spray
+		{"variant": 4, "zone": "roof",       "x": 0.34, "y": 0.48}, # water_spots
+		{"variant": 5, "zone": "right_side", "x": 0.32, "y": 0.58}, # rain_grime_streaks
+		{"variant": 6, "zone": "right_side", "x": 0.72, "y": 0.36}, # brake_dust
+		{"variant": 7, "zone": "hood",       "x": 0.68, "y": 0.58}, # dry_clay_dirt
+		{"variant": 8, "zone": "roof",       "x": 0.68, "y": 0.52}, # tree_sap_debris
+		{"variant": 9, "zone": "rear",       "x": 0.28, "y": 0.66}, # road_salt_film
+	]
+	var spots: Array = []
+	for p in placements:
+		spots.append({
+			"x": float(p["x"]),
+			"y": float(p["y"]),
+			"health": 1.0,
+			"zone": str(p["zone"]),
+			"variant": int(p["variant"]),
+		})
+	car["dirt_spots"] = spots
+	car["showroom_bonus_awarded"] = false
+	dirt_spin.value = minf(float(spots.size()), dirt_spin.max_value)
+	_set_status("Applied all %d dirt styles to %s in Bay %d! Open Workshop to inspect." % [spots.size(), str(car.get("name", "Car")), bay_idx + 1], Color(0.45, 1.0, 0.65))
+
+func _clear_dirt_on_active_bay() -> void:
+	var bay_idx := clampi(bay_option.selected, 0, Global.MAX_GARAGE_CAPACITY - 1)
+	Global.select_bay(bay_idx)
+	if Global.current_car.is_empty():
+		_set_status("Bay %d is empty — spawn a car first!" % (bay_idx + 1), Color.YELLOW)
+		return
+	var car: Dictionary = Global.current_car
+	car["dirt_spots"] = []
+	dirt_spin.value = 0
+	_set_status("Cleared all dirt from %s in Bay %d." % [str(car.get("name", "Car")), bay_idx + 1], Color.CYAN)
 
 # --- MINIGAME LAUNCHERS ---
 func _get_mg_options() -> Dictionary:

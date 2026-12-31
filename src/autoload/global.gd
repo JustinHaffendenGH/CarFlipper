@@ -410,8 +410,8 @@ func create_debug_car(template: Dictionary, opts: Dictionary = {}) -> Dictionary
 	var spot_value: float = maxf(15.0, snappedf(pre_dirt_resale * 0.012, 5.0))
 	var dirt_spots: Array = []
 	var zone_cycle := ["hood", "left_side", "right_side", "roof", "rear", "left_side", "right_side", "hood", "roof", "rear"]
-	var side_variants := [0, 1, 2, 3, 5]
-	var top_variants := [0, 1, 2, 4, 5]
+	var side_variants := WorkshopCatalog.DIRT_SIDE_VARIANTS
+	var top_variants := WorkshopCatalog.DIRT_TOP_VARIANTS
 	for i in range(dirt_count):
 		var zone: String = zone_cycle[i % zone_cycle.size()]
 		var pool: Array = side_variants if zone in ["left_side", "right_side", "rear"] else top_variants
@@ -573,8 +573,8 @@ func generate_car() -> Dictionary:
 	var dirt_spots = []
 	var num_dirt = randi_range(8, 12) if source_type == "barn_find" else randi_range(4, 10)
 	var zone_cycle = ["hood", "left_side", "right_side", "roof", "rear", "left_side", "right_side", "hood", "roof", "rear"]
-	var side_variants = [0, 1, 2, 3, 5]
-	var top_variants = [0, 1, 2, 4, 5]
+	var side_variants = WorkshopCatalog.DIRT_SIDE_VARIANTS
+	var top_variants = WorkshopCatalog.DIRT_TOP_VARIANTS
 	for i in range(num_dirt):
 		var zone: String = zone_cycle[i % zone_cycle.size()]
 		var pool: Array = side_variants if zone in ["left_side", "right_side", "rear"] else top_variants

@@ -15,6 +15,7 @@ const GARAGE_MODEL_PATH := WorkshopCatalog.GARAGE_MODEL_PATH
 const COMPUTER_DESK_MODEL_PATH := WorkshopCatalog.COMPUTER_DESK_MODEL_PATH
 const COMPUTER_DESK_POS := WorkshopCatalog.COMPUTER_DESK_POS
 const SPONGE_MODEL_PATH := WorkshopCatalog.SPONGE_MODEL_PATH
+const POLISHER_MODEL_PATH := WorkshopCatalog.POLISHER_MODEL_PATH
 const ENGINE_BAY_ICE_MODEL_PATH := WorkshopCatalog.ENGINE_BAY_ICE_MODEL_PATH
 const ENGINE_BAY_EV_MODEL_PATH := WorkshopCatalog.ENGINE_BAY_EV_MODEL_PATH
 const OIL_SUMP_MODEL_PATH := WorkshopCatalog.OIL_SUMP_MODEL_PATH
@@ -193,6 +194,9 @@ var _is_orbiting: bool = false
 var _is_scrubbing: bool = false
 var _sponge_root: Node3D = null
 var _sponge_model: Node3D = null
+var _polisher_model: Node3D = null
+var _polisher_pad: Node3D = null
+var _polisher_spin_angle: float = 0.0
 var _sponge_target_pos: Vector3 = Vector3.ZERO
 var _sponge_target_basis: Basis = Basis.IDENTITY
 var _sponge_target_scale: Vector3 = Vector3.ONE
@@ -464,35 +468,75 @@ func _setup_sponge_model() -> void:
 			_sponge_model.name = "SpongeMesh"
 			_set_layers_recursive(_sponge_model, LAYER_DEFAULT)
 			_sponge_root.add_child(_sponge_model)
+
+	if not is_instance_valid(_sponge_model):
+		# Procedural fallback if GLB missing
+		var fallback := Node3D.new()
+		var foam := BoxMesh.new()
+		foam.size = Vector3(0.17, 0.044, 0.10)
+		var foam_mat := StandardMaterial3D.new()
+		foam_mat.albedo_color = Color("#F0BA1A")
+		foam_mat.roughness = 0.94
+		foam.material = foam_mat
+		var foam_mi := MeshInstance3D.new()
+		foam_mi.mesh = foam
+		foam_mi.position.y = 0.022
+		foam_mi.layers = LAYER_DEFAULT
+		fallback.add_child(foam_mi)
+
+		var pad := BoxMesh.new()
+		pad.size = Vector3(0.165, 0.018, 0.095)
+		var pad_mat := StandardMaterial3D.new()
+		pad_mat.albedo_color = Color("#14704C")
+		pad_mat.roughness = 0.88
+		pad.material = pad_mat
+		var pad_mi := MeshInstance3D.new()
+		pad_mi.mesh = pad
+		pad_mi.position.y = 0.053
+		pad_mi.layers = LAYER_DEFAULT
+		fallback.add_child(pad_mi)
+		_sponge_model = fallback
+		_sponge_root.add_child(_sponge_model)
+
+	_setup_polisher_model()
+
+func _setup_polisher_model() -> void:
+	if not is_instance_valid(_sponge_root):
+		return
+	if ResourceLoader.exists(POLISHER_MODEL_PATH):
+		var polisher_res := load(POLISHER_MODEL_PATH) as PackedScene
+		if polisher_res:
+			_polisher_model = polisher_res.instantiate() as Node3D
+			_polisher_model.name = "PolisherMesh"
+			_polisher_model.visible = false
+			_set_layers_recursive(_polisher_model, LAYER_DEFAULT)
+			_sponge_root.add_child(_polisher_model)
+			_polisher_pad = _polisher_model.find_child("PolisherPad", true, false) as Node3D
 			return
 
-	# Procedural fallback if GLB missing
+	# Procedural polishing wheel fallback if GLB missing
 	var fallback := Node3D.new()
-	var foam := BoxMesh.new()
-	foam.size = Vector3(0.17, 0.044, 0.10)
-	var foam_mat := StandardMaterial3D.new()
-	foam_mat.albedo_color = Color("#F0BA1A")
-	foam_mat.roughness = 0.94
-	foam.material = foam_mat
-	var foam_mi := MeshInstance3D.new()
-	foam_mi.mesh = foam
-	foam_mi.position.y = 0.022
-	foam_mi.layers = LAYER_DEFAULT
-	fallback.add_child(foam_mi)
-
-	var pad := BoxMesh.new()
-	pad.size = Vector3(0.165, 0.018, 0.095)
-	var pad_mat := StandardMaterial3D.new()
-	pad_mat.albedo_color = Color("#14704C")
-	pad_mat.roughness = 0.88
-	pad.material = pad_mat
-	var pad_mi := MeshInstance3D.new()
-	pad_mi.mesh = pad
-	pad_mi.position.y = 0.053
-	pad_mi.layers = LAYER_DEFAULT
-	fallback.add_child(pad_mi)
-	_sponge_model = fallback
-	_sponge_root.add_child(_sponge_model)
+	fallback.name = "PolisherMesh"
+	fallback.visible = false
+	var pad_pivot := Node3D.new()
+	pad_pivot.name = "PolisherPad"
+	fallback.add_child(pad_pivot)
+	var wheel := CylinderMesh.new()
+	wheel.top_radius = 0.082
+	wheel.bottom_radius = 0.086
+	wheel.height = 0.030
+	var wheel_mat := StandardMaterial3D.new()
+	wheel_mat.albedo_color = Color("#F06A14")
+	wheel_mat.roughness = 0.92
+	wheel.material = wheel_mat
+	var wheel_mi := MeshInstance3D.new()
+	wheel_mi.mesh = wheel
+	wheel_mi.position.y = 0.015
+	wheel_mi.layers = LAYER_DEFAULT
+	pad_pivot.add_child(wheel_mi)
+	_polisher_model = fallback
+	_polisher_pad = pad_pivot
+	_sponge_root.add_child(_polisher_model)
 
 func _setup_fx_pools() -> void:
 	var fx_root := Node3D.new()
@@ -880,24 +924,38 @@ func _refresh_all_lift_arms() -> void:
 		_apply_arm_transform(corner)
 	_update_lift_toolbar_buttons()
 
+var _toolbar_margin: MarginContainer = null
+var _bay_switcher_margin: MarginContainer = null
+var _hint_margin: MarginContainer = null
+
 func _update_lift_toolbar_buttons() -> void:
 	var aligned := get_aligned_arm_count()
 	if is_instance_valid(lift_btn):
 		if lift_raised:
-			lift_btn.text = "🔽 Lower Lift"
-			lift_btn.modulate = Color.WHITE
+			lift_btn.text = "Lower Lift"
+			UITheme.style_button(lift_btn, "accent", 7, 12, 6)
 		else:
-			lift_btn.text = "🔼 Raise Lift (%d/4)" % aligned
-			lift_btn.modulate = Color(0.55, 1.0, 0.62) if aligned == 4 else Color(1.0, 0.82, 0.45)
+			lift_btn.text = "Raise Lift (%d/4)" % aligned
+			UITheme.style_button(lift_btn, "success" if aligned == 4 else "warning", 7, 12, 6)
 	if is_instance_valid(lift_arms_btn):
 		if lift_arm_mode:
-			lift_arms_btn.text = "✓ Done Arms (%d/4)" % aligned
-			lift_arms_btn.modulate = Color(0.55, 0.92, 1.0)
+			lift_arms_btn.text = "Done Arms (%d/4)" % aligned
+			UITheme.style_button(lift_arms_btn, "pill_active", 7, 12, 6)
 		else:
-			lift_arms_btn.text = "⚙️ Set Lift Arms (%d/4)" % aligned
-			lift_arms_btn.modulate = Color.WHITE
+			lift_arms_btn.text = "Lift Arms (%d/4)" % aligned
+			UITheme.style_button(lift_arms_btn, "secondary", 7, 12, 6)
 	if is_instance_valid(stow_arms_btn):
 		stow_arms_btn.visible = lift_arm_mode and not lift_raised and lift_progress <= 0.02
+		UITheme.style_button(stow_arms_btn, "ghost", 7, 10, 6)
+
+func set_hud_insets(top_margin: float, right_margin: float, bottom_margin: float = 14.0) -> void:
+	if is_instance_valid(_toolbar_margin):
+		_toolbar_margin.add_theme_constant_override("margin_top", int(top_margin))
+	if is_instance_valid(_bay_switcher_margin):
+		_bay_switcher_margin.add_theme_constant_override("margin_top", int(top_margin))
+		_bay_switcher_margin.add_theme_constant_override("margin_right", int(right_margin))
+	if is_instance_valid(_hint_margin):
+		_hint_margin.add_theme_constant_override("margin_bottom", int(bottom_margin))
 
 func get_aligned_arm_count() -> int:
 	var count := 0
@@ -1632,44 +1690,58 @@ func _add_bay_box(bname: String, pos: Vector3, sz: Vector3, col: Color, rough: f
 	return mi
 
 func _setup_toolbar_overlay() -> void:
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_top", 12)
-	add_child(margin)
+	_toolbar_margin = MarginContainer.new()
+	_toolbar_margin.name = "ToolbarOverlay"
+	_toolbar_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	_toolbar_margin.add_theme_constant_override("margin_left", 16)
+	_toolbar_margin.add_theme_constant_override("margin_top", 16)
+	add_child(_toolbar_margin)
+
+	var dock := UITheme.make_card(UITheme.PANEL_GLASS, UITheme.BORDER, 10, 8, 6)
+	_toolbar_margin.add_child(dock)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 10)
-	margin.add_child(hbox)
+	hbox.add_theme_constant_override("separation", 6)
+	dock.add_child(hbox)
 
 	lift_btn = Button.new()
-	lift_btn.text = "🔼 Raise Lift (0/4)"
-	lift_btn.custom_minimum_size = Vector2(158, 36)
+	lift_btn.text = "Raise Lift (0/4)"
+	lift_btn.custom_minimum_size = Vector2(132, 34)
+	lift_btn.add_theme_font_size_override("font_size", 13)
+	UITheme.style_button(lift_btn, "warning", 7, 12, 6)
 	lift_btn.pressed.connect(toggle_lift)
 	hbox.add_child(lift_btn)
 
 	lift_arms_btn = Button.new()
-	lift_arms_btn.text = "⚙️ Set Lift Arms (0/4)"
-	lift_arms_btn.custom_minimum_size = Vector2(168, 36)
+	lift_arms_btn.text = "Lift Arms (0/4)"
+	lift_arms_btn.custom_minimum_size = Vector2(126, 34)
+	lift_arms_btn.add_theme_font_size_override("font_size", 13)
+	UITheme.style_button(lift_arms_btn, "secondary", 7, 12, 6)
 	lift_arms_btn.pressed.connect(_toggle_lift_arm_mode)
 	hbox.add_child(lift_arms_btn)
 
 	stow_arms_btn = Button.new()
-	stow_arms_btn.text = "↩ Stow Arms"
-	stow_arms_btn.custom_minimum_size = Vector2(118, 36)
+	stow_arms_btn.text = "Stow Arms"
+	stow_arms_btn.custom_minimum_size = Vector2(96, 34)
+	stow_arms_btn.add_theme_font_size_override("font_size", 13)
 	stow_arms_btn.visible = false
+	UITheme.style_button(stow_arms_btn, "ghost", 7, 10, 6)
 	stow_arms_btn.pressed.connect(stow_all_lift_arms)
 	hbox.add_child(stow_arms_btn)
 
 	hood_btn = Button.new()
-	hood_btn.text = "🔧 Open Hood"
-	hood_btn.custom_minimum_size = Vector2(138, 36)
+	hood_btn.text = "Open Hood"
+	hood_btn.custom_minimum_size = Vector2(106, 34)
+	hood_btn.add_theme_font_size_override("font_size", 13)
+	UITheme.style_button(hood_btn, "secondary", 7, 12, 6)
 	hood_btn.pressed.connect(toggle_hood)
 	hbox.add_child(hood_btn)
 
 	reset_cam_btn = Button.new()
-	reset_cam_btn.text = "🎥 Reset View"
-	reset_cam_btn.custom_minimum_size = Vector2(132, 36)
+	reset_cam_btn.text = "Reset View"
+	reset_cam_btn.custom_minimum_size = Vector2(98, 34)
+	reset_cam_btn.add_theme_font_size_override("font_size", 13)
+	UITheme.style_button(reset_cam_btn, "ghost", 7, 10, 6)
 	reset_cam_btn.pressed.connect(reset_camera_view)
 	hbox.add_child(reset_cam_btn)
 
@@ -1677,35 +1749,40 @@ func _setup_bay_switcher_overlay() -> void:
 	if Global.garage_capacity <= 1:
 		return
 
-	var margin := MarginContainer.new()
-	margin.name = "BaySwitcherOverlay"
-	margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	margin.add_theme_constant_override("margin_right", 14)
-	margin.add_theme_constant_override("margin_top", 12)
-	add_child(margin)
+	_bay_switcher_margin = MarginContainer.new()
+	_bay_switcher_margin.name = "BaySwitcherOverlay"
+	_bay_switcher_margin.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
+	_bay_switcher_margin.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_bay_switcher_margin.add_theme_constant_override("margin_right", 16)
+	_bay_switcher_margin.add_theme_constant_override("margin_top", 16)
+	add_child(_bay_switcher_margin)
+
+	var dock := UITheme.make_card(UITheme.PANEL_GLASS, UITheme.BORDER, 10, 6, 5)
+	_bay_switcher_margin.add_child(dock)
 
 	var hbox := HBoxContainer.new()
-	hbox.add_theme_constant_override("separation", 8)
-	margin.add_child(hbox)
+	hbox.add_theme_constant_override("separation", 6)
+	dock.add_child(hbox)
 
 	var max_bays := mini(Global.garage_capacity, BAY_X_OFFSETS.size())
 	for i in range(max_bays):
 		var car: Dictionary = Global.garage_cars[i] if i < Global.garage_cars.size() else {}
 		var btn := Button.new()
-		btn.custom_minimum_size = Vector2(88, 36)
+		btn.custom_minimum_size = Vector2(76, 32)
+		btn.add_theme_font_size_override("font_size", 12)
 		if i == Global.active_bay_index:
 			btn.text = "● Bay %d" % (i + 1)
 			btn.disabled = true
-			btn.modulate = Color(0.65, 1.0, 0.72)
+			UITheme.style_button(btn, "pill_success", 7, 10, 5)
 			btn.tooltip_text = "Currently viewing Bay %d" % (i + 1)
 		elif car.is_empty():
-			btn.text = "Bay %d (Empty)" % (i + 1)
+			btn.text = "Bay %d" % (i + 1)
 			btn.disabled = true
-			btn.modulate = Color(0.75, 0.75, 0.75, 0.8)
+			UITheme.style_button(btn, "ghost", 7, 10, 5)
 			btn.tooltip_text = "No car in Bay %d" % (i + 1)
 		else:
 			btn.text = "Bay %d" % (i + 1)
+			UITheme.style_button(btn, "secondary", 7, 10, 5)
 			btn.tooltip_text = "Switch to %s" % str(car.get("name", "Vehicle"))
 			btn.pressed.connect(_on_bay_switch_pressed.bind(i))
 		hbox.add_child(btn)
@@ -1714,25 +1791,15 @@ func _on_bay_switch_pressed(bay_index: int) -> void:
 	bay_switch_requested.emit(bay_index)
 
 func _setup_marker_tooltip() -> void:
-	_marker_tooltip = PanelContainer.new()
+	_marker_tooltip = UITheme.make_card(UITheme.PANEL_SOLID, UITheme.ACCENT, 8, 12, 7)
 	_marker_tooltip.visible = false
 	_marker_tooltip.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.05, 0.08, 0.12, 0.92)
-	style.border_color = Color(0.35, 0.65, 0.95, 0.85)
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
-	_marker_tooltip.add_theme_stylebox_override("panel", style)
 	add_child(_marker_tooltip)
 
 	_marker_tooltip_label = Label.new()
 	_marker_tooltip_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_marker_tooltip_label.add_theme_font_size_override("font_size", 14)
-	_marker_tooltip_label.add_theme_color_override("font_color", Color(0.95, 0.97, 1.0))
+	_marker_tooltip_label.add_theme_font_size_override("font_size", 13)
+	_marker_tooltip_label.add_theme_color_override("font_color", UITheme.TEXT_PRIMARY)
 	_marker_tooltip.add_child(_marker_tooltip_label)
 
 func _setup_tool_hud_overlay() -> void:
@@ -1785,7 +1852,8 @@ func toggle_hood() -> void:
 	hood_open = not hood_open
 	Global.play_sound("hood", 0.05)
 	if is_instance_valid(hood_btn):
-		hood_btn.text = "🔧 Close Hood" if hood_open else "🔧 Open Hood"
+		hood_btn.text = "Close Hood" if hood_open else "Open Hood"
+		UITheme.style_button(hood_btn, "accent" if hood_open else "secondary", 7, 12, 6)
 
 func is_zone_accessible(zone: String) -> bool:
 	if zone == "engine_bay":
@@ -1797,7 +1865,8 @@ func is_zone_accessible(zone: String) -> bool:
 func focus_engine_bay() -> void:
 	hood_open = true
 	if is_instance_valid(hood_btn):
-		hood_btn.text = "🔧 Close Hood"
+		hood_btn.text = "Close Hood"
+		UITheme.style_button(hood_btn, "accent", 7, 12, 6)
 	var bay_z := engine_bay_node.position.z if is_instance_valid(engine_bay_node) else -1.28
 	target_yaw = deg_to_rad(18.0)
 	target_pitch = deg_to_rad(48.0)
@@ -1849,29 +1918,23 @@ func _setup_camera() -> void:
 	world_root.add_child(camera)
 
 func _setup_hint_overlay() -> void:
-	var margin := MarginContainer.new()
-	margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-	margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	margin.add_theme_constant_override("margin_left", 14)
-	margin.add_theme_constant_override("margin_bottom", 12)
-	add_child(margin)
+	_hint_margin = MarginContainer.new()
+	_hint_margin.name = "HintOverlay"
+	_hint_margin.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	_hint_margin.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_hint_margin.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_hint_margin.add_theme_constant_override("margin_left", 16)
+	_hint_margin.add_theme_constant_override("margin_bottom", 14)
+	add_child(_hint_margin)
 
-	var panel := PanelContainer.new()
+	var panel := UITheme.make_card(Color(0.055, 0.075, 0.105, 0.84), UITheme.BORDER, 8, 12, 6)
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.08, 0.11, 0.72)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 6
-	style.content_margin_bottom = 6
-	panel.add_theme_stylebox_override("panel", style)
-	margin.add_child(panel)
+	_hint_margin.add_child(panel)
 
 	hint_label = Label.new()
 	hint_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hint_label.add_theme_font_size_override("font_size", 14)
-	hint_label.add_theme_color_override("font_color", Color(0.85, 0.89, 0.94, 0.92))
+	hint_label.add_theme_font_size_override("font_size", 12)
+	hint_label.add_theme_color_override("font_color", Color(0.84, 0.89, 0.95, 0.95))
 	hint_label.text = HINT_DEFAULT
 	panel.add_child(hint_label)
 
@@ -2017,15 +2080,30 @@ func _process(delta: float) -> void:
 	# Smoothly animate active 3D sponge / polisher
 	if is_instance_valid(_sponge_root):
 		_sponge_root.visible = (sponge_active or polisher_active) and _sponge_visible_target
+		if is_instance_valid(_sponge_model):
+			_sponge_model.visible = not polisher_active
+		if is_instance_valid(_polisher_model):
+			_polisher_model.visible = polisher_active
 		if _sponge_root.visible:
 			var sp_smooth := clampf(delta * 24.0, 0.0, 1.0)
 			var anim_basis := _sponge_target_basis
 			var anim_pos := _sponge_target_pos
 			var can_work := (_can_scrub_supplies and _can_scrub_energy) if sponge_active else _can_polish_energy
-			if _is_scrubbing and can_work:
-				_sponge_wiggle_phase += delta * (34.0 if polisher_active else 26.0)
-				var wiggle_rot := sin(_sponge_wiggle_phase) * (0.28 if polisher_active else 0.14)
-				var wiggle_shift := anim_basis.x * (sin(_sponge_wiggle_phase * 1.1) * (0.018 if polisher_active else 0.012))
+			if polisher_active:
+				# Gentle idle spin when hovering, fast buffing spin + subtle DA orbit when polishing
+				var spin_speed := (26.0 if (_is_scrubbing and can_work) else 4.5)
+				_polisher_spin_angle = fmod(_polisher_spin_angle + delta * spin_speed, TAU)
+				if is_instance_valid(_polisher_pad):
+					_polisher_pad.rotation.y = _polisher_spin_angle
+				if _is_scrubbing and can_work:
+					_sponge_wiggle_phase += delta * 36.0
+					var orbit_x := cos(_sponge_wiggle_phase) * 0.008
+					var orbit_z := sin(_sponge_wiggle_phase) * 0.008
+					anim_pos += anim_basis.x * orbit_x + anim_basis.z * orbit_z
+			elif _is_scrubbing and can_work:
+				_sponge_wiggle_phase += delta * 26.0
+				var wiggle_rot := sin(_sponge_wiggle_phase) * 0.14
+				var wiggle_shift := anim_basis.x * (sin(_sponge_wiggle_phase * 1.1) * 0.012)
 				anim_basis = anim_basis * Basis(Vector3.UP, wiggle_rot)
 				anim_pos += wiggle_shift
 			_sponge_root.global_position = _sponge_root.global_position.lerp(anim_pos, sp_smooth)
@@ -2557,15 +2635,7 @@ func _update_computer_hover(screen_pos: Vector2) -> bool:
 	return true
 
 func _build_aligned_basis(normal: Vector3, preferred_forward: Vector3) -> Basis:
-	var up := normal.normalized()
-	var x_axis := preferred_forward - up * preferred_forward.dot(up)
-	if x_axis.length_squared() < 1e-5:
-		x_axis = Vector3.RIGHT - up * Vector3.RIGHT.dot(up)
-	if x_axis.length_squared() < 1e-5:
-		x_axis = Vector3.FORWARD - up * Vector3.FORWARD.dot(up)
-	x_axis = x_axis.normalized()
-	var z_axis := x_axis.cross(up).normalized()
-	return Basis(x_axis, up, z_axis).orthonormalized()
+	return WorkshopMeshUtils.build_aligned_basis(normal, preferred_forward)
 
 func _raycast_car_surface(screen_pos: Vector2) -> Dictionary:
 	if not is_instance_valid(camera) or not is_instance_valid(world_root):
@@ -2625,7 +2695,7 @@ func _update_sponge_hover_or_scrub(screen_pos: Vector2, is_scrubbing: bool, is_c
 	_sponge_visible_target = true
 	_sponge_target_pos = hit_pos + hit_normal * (SPONGE_BASE_SURFACE_OFFSET if not is_scrubbing else 0.002)
 	_sponge_target_basis = _build_aligned_basis(hit_normal, move_fwd)
-	_sponge_target_scale = Vector3(1.06, 0.76, 1.06) if is_scrubbing else Vector3.ONE
+	_sponge_target_scale = (Vector3(1.02, 0.94, 1.02) if polisher_active else Vector3(1.06, 0.76, 1.06)) if is_scrubbing else Vector3.ONE
 
 	# Snap immediately on first reveal so sponge never flies in from origin
 	if is_instance_valid(_sponge_root) and not _sponge_root.visible:
@@ -2928,22 +2998,7 @@ func set_car_paint(color_idx: int, polish: float) -> void:
 	_apply_paint_recursive(car_instance, paint_color, _current_polish)
 
 func _apply_paint_recursive(node: Node, paint_color: Color, polish: float) -> void:
-	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		if mi.mesh:
-			for s in range(mi.mesh.get_surface_count()):
-				var mat := mi.mesh.surface_get_material(s)
-				if mat is StandardMaterial3D and (mat.resource_name == "CarPaint" or mat.resource_name == "mat_0004_body"):
-					var dup := mat.duplicate() as StandardMaterial3D
-					dup.albedo_color = paint_color
-					dup.roughness = lerpf(0.38, 0.10, polish)
-					dup.metallic = lerpf(0.38, 0.68, polish)
-					dup.clearcoat_enabled = true
-					dup.clearcoat = lerpf(0.45, 1.0, polish)
-					dup.clearcoat_roughness = lerpf(0.24, 0.03, polish)
-					mi.set_surface_override_material(s, dup)
-	for child in node.get_children():
-		_apply_paint_recursive(child, paint_color, polish)
+	WorkshopMeshUtils.apply_paint_recursive(node, paint_color, polish)
 
 func set_wheel_style(style_id: String) -> void:
 	var resolved := style_id if WHEEL_STYLES.has(style_id) else "stock"
@@ -2954,31 +3009,7 @@ func set_wheel_style(style_id: String) -> void:
 	_apply_wheel_style_recursive(car_instance, cfg)
 
 func _apply_wheel_style_recursive(node: Node, cfg: Dictionary) -> void:
-	if node is Node3D:
-		var n := node.name
-		if (n.begins_with("Wheel_FL") or n.begins_with("Wheel_FR") or n.begins_with("Wheel_RL") or n.begins_with("Wheel_RR")) and not n.contains("_"):
-			var sc := float(cfg["scale"])
-			(node as Node3D).scale = Vector3(sc, sc, sc)
-	if node is MeshInstance3D:
-		var mi := node as MeshInstance3D
-		if mi.mesh:
-			for s in range(mi.mesh.get_surface_count()):
-				var mat := mi.mesh.surface_get_material(s)
-				if mat is StandardMaterial3D:
-					if mat.resource_name == "AlloyRim":
-						var dup := mat.duplicate() as StandardMaterial3D
-						dup.albedo_color = cfg["rim_color"]
-						dup.metallic = float(cfg["rim_metallic"])
-						dup.roughness = float(cfg["rim_roughness"])
-						mi.set_surface_override_material(s, dup)
-					elif mat.resource_name == "BrakeCaliper":
-						var dup := mat.duplicate() as StandardMaterial3D
-						dup.albedo_color = cfg["caliper_color"]
-						dup.roughness = 0.25
-						dup.metallic = 0.35
-						mi.set_surface_override_material(s, dup)
-	for child in node.get_children():
-		_apply_wheel_style_recursive(child, cfg)
+	WorkshopMeshUtils.apply_wheel_style_recursive(node, cfg)
 
 func _compute_marker_base_pos(part_name: String, fallback_coord: Vector2 = Vector2(0.5, 0.5)) -> Vector3:
 	if PART_ZONE_CONFIG.has(part_name):
@@ -3241,10 +3272,10 @@ func _pick_variant_for_spot(spot: Dictionary, idx: int, zone: String, sx: float,
 	var h := absi(int(round(sx * 997.0 + sy * 613.0)) + idx * 17)
 	match zone:
 		"left_side", "right_side", "rear":
-			var side_pool := [0, 1, 2, 3, 5]
+			var side_pool := WorkshopCatalog.DIRT_SIDE_VARIANTS
 			return side_pool[h % side_pool.size()] % _dirt_variants.size()
 		_:
-			var top_pool := [0, 1, 2, 4, 5]
+			var top_pool := WorkshopCatalog.DIRT_TOP_VARIANTS
 			return top_pool[h % top_pool.size()] % _dirt_variants.size()
 
 func _find_decal_surface_hit(zone: String, u: float, v: float, placed_positions: Array, min_spacing: float) -> Dictionary:
@@ -3387,32 +3418,38 @@ func setup_dirt_spots(dirt_spots: Array) -> void:
 			decal.texture_normal = vdata["tex_normal"]
 		if vdata["tex_orm"]:
 			decal.texture_orm = vdata["tex_orm"]
-		decal.albedo_mix = 1.0
+		var style_info: Dictionary = WorkshopCatalog.DIRT_STYLES[var_idx] if var_idx >= 0 and var_idx < WorkshopCatalog.DIRT_STYLES.size() else {"scale": 1.0, "mix": 0.92, "align": "free"}
+		decal.albedo_mix = float(style_info.get("mix", 0.92))
 		decal.upper_fade = 0.25
 		decal.lower_fade = 0.25
 		decal.normal_fade = 0.55
 
-		# Size tuned per body type and zone for natural realistic proportions
-		var size_scale := 1.0
+		# Size tuned per body type, zone, and dirt style for natural realistic proportions
+		var size_scale := float(style_info.get("scale", 1.0))
 		if current_body_type == "van":
-			size_scale = 1.15 if zone in ["left_side", "right_side", "rear"] else 0.92
+			size_scale *= 1.15 if zone in ["left_side", "right_side", "rear"] else 0.92
 		elif current_body_type == "coupe" and panel == "hood":
-			size_scale = 0.88
-		var w := lerpf(0.50, 0.72, fmod(absf(sx * 3.7 + float(i) * 0.41), 1.0)) * size_scale
-		var l := lerpf(0.46, 0.68, fmod(absf(sy * 2.9 + float(i) * 0.63), 1.0)) * size_scale
+			size_scale *= 0.88
+		var w := lerpf(0.54, 0.78, fmod(absf(sx * 3.7 + float(i) * 0.41), 1.0)) * size_scale
+		var l := lerpf(0.50, 0.74, fmod(absf(sy * 2.9 + float(i) * 0.63), 1.0)) * size_scale
 		var depth := 0.14 if panel == "hood" else 0.18
 		decal.size = Vector3(w, depth, l)
 
 		# Orientation: +Y aligned with outward surface normal
+		var align_mode := str(style_info.get("align", "free"))
 		var preferred_fwd := Vector3.FORWARD
-		if absf(hit_n.x) > 0.5:
-			# Side mud splatters streak naturally along vehicle length
+		if align_mode == "vertical" and absf(hit_n.y) < 0.65:
+			# Gravity-driven rain grime streaks run straight down vertical panels
+			preferred_fwd = Vector3.UP
+		elif absf(hit_n.x) > 0.5:
+			# Side road spray & salt streak naturally along vehicle length
 			preferred_fwd = Vector3.BACK if hit_n.x < 0.0 else Vector3.FORWARD
 		var decal_basis := _build_aligned_basis(hit_n, preferred_fwd)
 		var spin := fmod(float(i) * 1.15 + sx * 2.4, TAU)
-		if absf(hit_n.x) > 0.5:
-			# Keep side splatters mostly horizontal/slightly tilted backward
-			spin = lerpf(-0.28, 0.28, fmod(float(i) * 0.37 + sy, 1.0))
+		if align_mode == "vertical" and absf(hit_n.y) < 0.65:
+			spin = lerpf(-0.08, 0.08, fmod(float(i) * 0.37 + sy, 1.0))
+		elif align_mode == "horizontal" or absf(hit_n.x) > 0.5:
+			spin = lerpf(-0.22, 0.22, fmod(float(i) * 0.37 + sy, 1.0))
 		decal_basis = decal_basis * Basis(Vector3.UP, spin)
 
 		decal.position = hit_pos + hit_n * 0.012

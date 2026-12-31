@@ -5,6 +5,7 @@ const GARAGE_MODEL_PATH := "res://models/garage_bay.glb"
 const COMPUTER_DESK_MODEL_PATH := "res://models/computer_desk.glb"
 const COMPUTER_DESK_POS := Vector3(4.05, 0.0, -6.96)
 const SPONGE_MODEL_PATH := "res://models/sponge.glb"
+const POLISHER_MODEL_PATH := "res://models/polisher.glb"
 const ENGINE_BAY_ICE_MODEL_PATH := "res://models/engine_bay_ice.glb"
 const ENGINE_BAY_EV_MODEL_PATH := "res://models/engine_bay_ev.glb"
 const OIL_SUMP_MODEL_PATH := "res://models/oil_sump.glb"
@@ -24,9 +25,23 @@ const BODY_MODEL_PATHS := {
 	"van": "res://models/van.glb",
 }
 
-const DIRT_VARIANT_COUNT := 6
+const DIRT_VARIANT_COUNT := 10
 const DIRT_MASK_SIZE := 128
 const DIRT_COMPLETE_THRESHOLD := 0.14
+const DIRT_SIDE_VARIANTS := [0, 1, 2, 3, 5, 6, 7, 9]
+const DIRT_TOP_VARIANTS := [0, 1, 2, 4, 7, 8]
+const DIRT_STYLES := [
+	{"name": "road_film", "scale": 1.12, "mix": 0.92, "align": "horizontal"},
+	{"name": "fine_dust", "scale": 1.28, "mix": 0.85, "align": "free"},
+	{"name": "oily_grime", "scale": 0.96, "mix": 0.95, "align": "free"},
+	{"name": "dried_mud_spray", "scale": 1.08, "mix": 0.96, "align": "horizontal"},
+	{"name": "water_spots", "scale": 1.02, "mix": 0.86, "align": "free"},
+	{"name": "rain_grime_streaks", "scale": 1.06, "mix": 0.92, "align": "vertical"},
+	{"name": "brake_dust", "scale": 1.00, "mix": 0.94, "align": "horizontal"},
+	{"name": "dry_clay_dirt", "scale": 1.16, "mix": 0.92, "align": "free"},
+	{"name": "tree_sap_debris", "scale": 0.92, "mix": 0.90, "align": "free"},
+	{"name": "road_salt_film", "scale": 1.22, "mix": 0.88, "align": "horizontal"},
+]
 const SPONGE_BRUSH_RADIUS_M := 0.145
 const SPONGE_BASE_SURFACE_OFFSET := 0.004
 

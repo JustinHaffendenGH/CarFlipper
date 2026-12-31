@@ -135,3 +135,59 @@ static func raycast_triangles(tris: Array, origin: Vector3, dir: Vector3, min_no
 		return {}
 	return {"pos": best_pos, "normal": best_n.normalized()}
 
+static func apply_paint_recursive(node: Node, paint_color: Color, polish: float) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh:
+			for s in range(mi.mesh.get_surface_count()):
+				var mat := mi.mesh.surface_get_material(s)
+				if mat is StandardMaterial3D and (mat.resource_name == "CarPaint" or mat.resource_name == "mat_0004_body"):
+					var dup := mat.duplicate() as StandardMaterial3D
+					dup.albedo_color = paint_color
+					dup.roughness = lerpf(0.38, 0.10, polish)
+					dup.metallic = lerpf(0.38, 0.68, polish)
+					dup.clearcoat_enabled = true
+					dup.clearcoat = lerpf(0.45, 1.0, polish)
+					dup.clearcoat_roughness = lerpf(0.24, 0.03, polish)
+					mi.set_surface_override_material(s, dup)
+	for child in node.get_children():
+		apply_paint_recursive(child, paint_color, polish)
+
+static func apply_wheel_style_recursive(node: Node, cfg: Dictionary) -> void:
+	if node is Node3D:
+		var n := node.name
+		if (n.begins_with("Wheel_FL") or n.begins_with("Wheel_FR") or n.begins_with("Wheel_RL") or n.begins_with("Wheel_RR")) and not n.contains("_"):
+			var sc := float(cfg["scale"])
+			(node as Node3D).scale = Vector3(sc, sc, sc)
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		if mi.mesh:
+			for s in range(mi.mesh.get_surface_count()):
+				var mat := mi.mesh.surface_get_material(s)
+				if mat is StandardMaterial3D:
+					if mat.resource_name == "AlloyRim":
+						var dup := mat.duplicate() as StandardMaterial3D
+						dup.albedo_color = cfg["rim_color"]
+						dup.metallic = float(cfg["rim_metallic"])
+						dup.roughness = float(cfg["rim_roughness"])
+						mi.set_surface_override_material(s, dup)
+					elif mat.resource_name == "BrakeCaliper":
+						var dup := mat.duplicate() as StandardMaterial3D
+						dup.albedo_color = cfg["caliper_color"]
+						dup.roughness = 0.25
+						dup.metallic = 0.35
+						mi.set_surface_override_material(s, dup)
+	for child in node.get_children():
+		apply_wheel_style_recursive(child, cfg)
+
+static func build_aligned_basis(normal: Vector3, preferred_forward: Vector3) -> Basis:
+	var up := normal.normalized()
+	var x_axis := preferred_forward - up * preferred_forward.dot(up)
+	if x_axis.length_squared() < 1e-5:
+		x_axis = Vector3.RIGHT - up * Vector3.RIGHT.dot(up)
+	if x_axis.length_squared() < 1e-5:
+		x_axis = Vector3.FORWARD - up * Vector3.FORWARD.dot(up)
+	x_axis = x_axis.normalized()
+	var z_axis := x_axis.cross(up).normalized()
+	return Basis(x_axis, up, z_axis).orthonormalized()
+

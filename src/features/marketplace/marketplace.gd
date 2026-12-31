@@ -164,7 +164,7 @@ func _build_browser_ui() -> void:
 
 	# --- 1. BROWSER TAB STRIP ---
 	var tab_bar_panel := PanelContainer.new()
-	tab_bar_panel.add_theme_stylebox_override("panel", _make_box(Color("#1A202C"), Color("#1A202C"), 0, 10, 6, 0))
+	tab_bar_panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.055, 0.071, 0.102, 1.0), UITheme.BORDER, 0, 1, 12, 7))
 	root_vbox.add_child(tab_bar_panel)
 
 	var tab_hbox := HBoxContainer.new()
@@ -174,8 +174,8 @@ func _build_browser_ui() -> void:
 	# Traffic light window dots for desktop browser feel
 	var dots := Label.new()
 	dots.text = "● ● ●  "
-	dots.add_theme_font_size_override("font_size", 13)
-	dots.add_theme_color_override("font_color", Color("#64748B"))
+	dots.add_theme_font_size_override("font_size", 12)
+	dots.add_theme_color_override("font_color", UITheme.TEXT_DIM)
 	tab_hbox.add_child(dots)
 
 	for site_id in ["autobarter", "ebanger", "facebarge", "inbox"]:
@@ -192,20 +192,20 @@ func _build_browser_ui() -> void:
 	tab_hbox.add_child(spacer)
 
 	balance_label = Label.new()
-	balance_label.add_theme_font_size_override("font_size", 14)
-	balance_label.add_theme_color_override("font_color", Color("#E2E8F0"))
+	balance_label.add_theme_font_size_override("font_size", 13)
+	balance_label.add_theme_color_override("font_color", UITheme.TEXT_PRIMARY)
 	tab_hbox.add_child(balance_label)
 
 	var exit_btn := Button.new()
 	exit_btn.text = "← Back to Garage"
 	exit_btn.custom_minimum_size = Vector2(142, 32)
-	_style_web_button(exit_btn, Color("#334155"), Color("#475569"), Color.WHITE, 6)
+	UITheme.style_button(exit_btn, "secondary", 7, 12, 6)
 	exit_btn.pressed.connect(_on_menu_button_pressed)
 	tab_hbox.add_child(exit_btn)
 
 	# --- 2. BROWSER ADDRESS BAR ---
 	var addr_panel := PanelContainer.new()
-	addr_panel.add_theme_stylebox_override("panel", _make_box(Color("#262F3F"), Color("#374151"), 0, 12, 6, 1))
+	addr_panel.add_theme_stylebox_override("panel", UITheme.box(Color(0.086, 0.110, 0.153, 1.0), UITheme.BORDER, 0, 1, 12, 6))
 	root_vbox.add_child(addr_panel)
 
 	var addr_hbox := HBoxContainer.new()
@@ -214,13 +214,13 @@ func _build_browser_ui() -> void:
 
 	var nav_lbl := Label.new()
 	nav_lbl.text = "◀  ▶"
-	nav_lbl.add_theme_color_override("font_color", Color("#94A3B8"))
+	nav_lbl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	addr_hbox.add_child(nav_lbl)
 
 	var refresh_btn := Button.new()
 	refresh_btn.text = "⟳"
 	refresh_btn.custom_minimum_size = Vector2(32, 28)
-	_style_web_button(refresh_btn, Color("#334155"), Color("#475569"), Color.WHITE, 6)
+	UITheme.style_button(refresh_btn, "ghost", 6, 8, 4)
 	refresh_btn.pressed.connect(func():
 		_ensure_market_populated()
 		_render_active_site()
@@ -230,21 +230,21 @@ func _build_browser_ui() -> void:
 
 	var url_box := PanelContainer.new()
 	url_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	url_box.add_theme_stylebox_override("panel", _make_box(Color("#131822"), Color("#3B485E"), 14, 14, 5, 1))
+	url_box.add_theme_stylebox_override("panel", UITheme.box(UITheme.INPUT_BG, UITheme.BORDER, 14, 1, 14, 5))
 	addr_hbox.add_child(url_box)
 
 	url_label = Label.new()
 	url_label.add_theme_font_size_override("font_size", 13)
-	url_label.add_theme_color_override("font_color", Color("#CBD5E1"))
+	url_label.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
 	url_box.add_child(url_label)
 
 	var trend_box := PanelContainer.new()
-	trend_box.add_theme_stylebox_override("panel", _make_box(Color("#3B2F0B"), Color("#B45309"), 12, 12, 4, 1))
+	trend_box.add_theme_stylebox_override("panel", UITheme.box(Color(0.24, 0.18, 0.06, 0.72), Color(0.96, 0.66, 0.14, 0.55), 12, 1, 12, 4))
 	addr_hbox.add_child(trend_box)
 
 	trend_pill_label = Label.new()
 	trend_pill_label.add_theme_font_size_override("font_size", 12)
-	trend_pill_label.add_theme_color_override("font_color", Color("#FDE68A"))
+	trend_pill_label.add_theme_color_override("font_color", UITheme.GOLD.lerp(Color.WHITE, 0.18))
 	trend_box.add_child(trend_pill_label)
 
 	# --- 3. WEBPAGE VIEWPORT ---
@@ -371,9 +371,14 @@ func _build_filter_bar(parent: VBoxContainer) -> void:
 	filter_affordable = CheckBox.new()
 	filter_affordable.text = "Affordable only"
 	filter_affordable.focus_mode = Control.FOCUS_NONE
+	filter_affordable.add_theme_stylebox_override("normal", _make_box(Color("#FFFFFF"), Color("#CBD5E1"), 6, 8, 5, 1))
+	filter_affordable.add_theme_stylebox_override("hover", _make_box(Color("#F1F5F9"), Color("#94A3B8"), 6, 8, 5, 1))
+	filter_affordable.add_theme_stylebox_override("pressed", _make_box(Color("#EFF6FF"), Color("#2563EB"), 6, 8, 5, 1))
+	filter_affordable.add_theme_stylebox_override("hover_pressed", _make_box(Color("#DBEAFE"), Color("#2563EB"), 6, 8, 5, 1))
 	filter_affordable.add_theme_color_override("font_color", Color("#1F2937"))
 	filter_affordable.add_theme_color_override("font_hover_color", Color("#111827"))
-	filter_affordable.add_theme_color_override("font_pressed_color", Color("#111827"))
+	filter_affordable.add_theme_color_override("font_pressed_color", Color("#1D4ED8"))
+	filter_affordable.add_theme_color_override("font_hover_pressed_color", Color("#1E40AF"))
 	filter_affordable.toggled.connect(func(_b): apply_filters())
 	row2.add_child(filter_affordable)
 
@@ -546,13 +551,13 @@ func _update_tab_styles() -> void:
 			btn.text = base_txt
 
 		var is_active: bool = (site_id == active_site)
-		var bg: Color = Color("#2D3748") if is_active else Color("#1E2532")
-		var border: Color = SITE_INFO[site_id]["accent"] if is_active else Color("#2A3342")
-		var fg: Color = Color.WHITE if is_active else Color("#94A3B8")
+		var bg: Color = Color(0.145, 0.192, 0.263, 1.0) if is_active else Color(0.086, 0.114, 0.157, 1.0)
+		var border: Color = SITE_INFO[site_id]["accent"] if is_active else UITheme.BORDER
+		var fg: Color = Color.WHITE if is_active else UITheme.TEXT_MUTED
 		btn.add_theme_color_override("font_color", fg)
 		btn.add_theme_color_override("font_hover_color", Color.WHITE)
-		btn.add_theme_stylebox_override("normal", _make_box(bg, border, 8, 12, 6, 2 if is_active else 1))
-		btn.add_theme_stylebox_override("hover", _make_box(Color("#334155"), border, 8, 12, 6, 2 if is_active else 1))
+		btn.add_theme_stylebox_override("normal", UITheme.box(bg, border, 8, 2 if is_active else 1, 12, 6))
+		btn.add_theme_stylebox_override("hover", UITheme.box(UITheme.CARD_HOVER, border, 8, 2 if is_active else 1, 12, 6))
 
 func _switch_site(site_id: String) -> void:
 	active_site = site_id
