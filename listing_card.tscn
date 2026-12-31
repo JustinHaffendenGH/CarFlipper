@@ -1,0 +1,58 @@
+[gd_scene format=3 uid="uid://c57polqcihe2d"]
+
+[ext_resource type="Script" uid="uid://i3djcwvpnk6v" path="res://listing_card.gd" id="1_jiy5d"]
+[ext_resource type="Texture2D" uid="uid://cio8fdhh38dpd" path="res://sprites/car_placeholder.jpg" id="2_car_sprite"]
+
+[node name="ListingCard" type="Control" unique_id=2099194722]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+script = ExtResource("1_jiy5d")
+
+[node name="PanelContainer" type="PanelContainer" parent="." unique_id=1725860926]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PanelContainer" unique_id=687951686]
+layout_mode = 2
+
+[node name="Thumbnail" type="TextureRect" parent="PanelContainer/HBoxContainer" unique_id=1815356162]
+custom_minimum_size = Vector2(120, 90)
+layout_mode = 2
+texture = ExtResource("2_car_sprite")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="InfoContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer" unique_id=429689353]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TitleLabel" type="Label" parent="PanelContainer/HBoxContainer/InfoContainer" unique_id=884033325]
+layout_mode = 2
+
+[node name="SubDetailLabel" type="Label" parent="PanelContainer/HBoxContainer/InfoContainer" unique_id=666580438]
+layout_mode = 2
+
+[node name="DescriptionSnippet" type="Label" parent="PanelContainer/HBoxContainer/InfoContainer" unique_id=837471437]
+layout_mode = 2
+
+[node name="ActionContainer" type="VBoxContainer" parent="PanelContainer/HBoxContainer" unique_id=1036856742]
+layout_mode = 2
+
+[node name="PriceLabel" type="Label" parent="PanelContainer/HBoxContainer/ActionContainer" unique_id=924566807]
+layout_mode = 2
+
+[node name="ViewListingButton" type="Button" parent="PanelContainer/HBoxContainer/ActionContainer" unique_id=247233721]
+layout_mode = 2
+text = "View Ad"

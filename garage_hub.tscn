@@ -1,0 +1,144 @@
+[gd_scene format=3 uid="uid://df52l6p3x41k"]
+
+[ext_resource type="Script" uid="uid://dqe4vnv7dw7dr" path="res://garage_hub.gd" id="1_garage"]
+
+[node name="GarageHub" type="Control" unique_id=1124771741]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_garage")
+
+[node name="Background" type="ColorRect" parent="." unique_id=1203252440]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.14, 0.16, 1)
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=323861771]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopNav" type="PanelContainer" parent="VBoxContainer" unique_id=304839026]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="VBoxContainer/TopNav" unique_id=1655549194]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="VBoxContainer/TopNav/Margin" unique_id=763075098]
+layout_mode = 2
+
+[node name="InfoLabel" type="Label" parent="VBoxContainer/TopNav/Margin/HBox" unique_id=1563088840]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "Day 1 | 08:00 | Bank: £5000 | Energy: 100/100"
+
+[node name="MenuButton" type="Button" parent="VBoxContainer/TopNav/Margin/HBox" unique_id=1703051700]
+layout_mode = 2
+text = " Main Menu "
+
+[node name="CenterArea" type="Control" parent="VBoxContainer" unique_id=829950451]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HBox" type="HBoxContainer" parent="VBoxContainer/CenterArea" unique_id=514206487]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 40
+alignment = 1
+
+[node name="Margin1" type="MarginContainer" parent="VBoxContainer/CenterArea/HBox" unique_id=568758197]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 60
+theme_override_constants/margin_top = 80
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 80
+
+[node name="ComputerButton" type="Button" parent="VBoxContainer/CenterArea/HBox/Margin1" unique_id=1783483810]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "🖥️ Computer
+(Marketplace)"
+
+[node name="Margin2" type="MarginContainer" parent="VBoxContainer/CenterArea/HBox" unique_id=722055095]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 80
+theme_override_constants/margin_right = 60
+theme_override_constants/margin_bottom = 80
+
+[node name="BaysPanelVBox" type="VBoxContainer" parent="VBoxContainer/CenterArea/HBox/Margin2" unique_id=1754848524]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="BaysHeaderLabel" type="Label" parent="VBoxContainer/CenterArea/HBox/Margin2/BaysPanelVBox" unique_id=713717009]
+layout_mode = 2
+theme_override_font_sizes/font_size = 24
+text = "Garage Bays (0/1)"
+horizontal_alignment = 1
+
+[node name="BaysScroll" type="ScrollContainer" parent="VBoxContainer/CenterArea/HBox/Margin2/BaysPanelVBox" unique_id=1737956078]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="BaysVBox" type="VBoxContainer" parent="VBoxContainer/CenterArea/HBox/Margin2/BaysPanelVBox/BaysScroll" unique_id=468233103]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="UpgradeGarageButton" type="Button" parent="VBoxContainer/CenterArea/HBox/Margin2/BaysPanelVBox" unique_id=867518122]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "🏗️ Expand Garage: Unlock Bay 2 (£5000)"
+
+[node name="BottomNav" type="PanelContainer" parent="VBoxContainer" unique_id=1163123344]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="VBoxContainer/BottomNav" unique_id=1825001943]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="VBoxContainer/BottomNav/Margin" unique_id=1709014926]
+layout_mode = 2
+alignment = 1
+
+[node name="InventoryButton" type="Button" parent="VBoxContainer/BottomNav/Margin/HBox" unique_id=1500743262]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = " 🚗 Inventory & Sales "
+
+[node name="PastProjectsButton" type="Button" parent="VBoxContainer/BottomNav/Margin/HBox" unique_id=1465676100]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = " 🗂️ Past Projects "
+
+[node name="EndDayButton" type="Button" parent="VBoxContainer/BottomNav/Margin/HBox" unique_id=328229858]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = " 🌙 End Day "

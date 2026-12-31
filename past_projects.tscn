@@ -1,0 +1,70 @@
+[gd_scene format=3 uid="uid://0hs5auhre0rs"]
+
+[ext_resource type="Script" uid="uid://c7k62m6jew8bk" path="res://past_projects.gd" id="1_script"]
+
+[node name="PastProjects" type="Control" unique_id=1010534081]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="Background" type="ColorRect" parent="." unique_id=477440281]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.12, 0.14, 0.16, 1)
+
+[node name="VBox" type="VBoxContainer" parent="." unique_id=1878420138]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopNav" type="PanelContainer" parent="VBox" unique_id=2023380450]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="VBox/TopNav" unique_id=1627171672]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 10
+
+[node name="HBox" type="HBoxContainer" parent="VBox/TopNav/Margin" unique_id=1315790646]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="VBox/TopNav/Margin/HBox" unique_id=1212782914]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 24
+text = "🗂️ Past Projects (Sold Vehicles)"
+
+[node name="BackButton" type="Button" parent="VBox/TopNav/Margin/HBox" unique_id=1835041131]
+layout_mode = 2
+text = " Back to Garage "
+
+[node name="Scroll" type="ScrollContainer" parent="VBox" unique_id=1917191546]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Margin" type="MarginContainer" parent="VBox/Scroll" unique_id=1514427258]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 20
+
+[node name="ProjectsList" type="VBoxContainer" parent="VBox/Scroll/Margin" unique_id=1511284852]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 20

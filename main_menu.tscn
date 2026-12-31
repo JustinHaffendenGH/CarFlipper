@@ -1,0 +1,145 @@
+[gd_scene format=3 uid="uid://xfd281g8th0o"]
+
+[ext_resource type="Script" uid="uid://sjr7tbyye5bb" path="res://main_menu.gd" id="1_menu"]
+
+[node name="MainMenu" type="Control" unique_id=991139420]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Background" type="ColorRect" parent="." unique_id=2007192059]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.0862745, 0.0980392, 0.121569, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="." unique_id=724242672]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CenterContainer" unique_id=1393992939]
+custom_minimum_size = Vector2(380, 0)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=1529634486]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "CAR FLIPPER"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=693461354]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.7, 0.73, 0.8, 1)
+text = "UK Used Car Restoration & Flip Simulator"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/VBoxContainer" unique_id=967146312]
+layout_mode = 2
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=845483201]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 1)
+text = "Welcome to Car Flipper. Start a new game to begin!"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HSeparator2" type="HSeparator" parent="CenterContainer/VBoxContainer" unique_id=1091250764]
+layout_mode = 2
+
+[node name="ButtonsVBox" type="VBoxContainer" parent="CenterContainer/VBoxContainer" unique_id=108324815]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="StartButton" type="Button" parent="CenterContainer/VBoxContainer/ButtonsVBox" unique_id=2066541691]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Start Game"
+
+[node name="LoadButton" type="Button" parent="CenterContainer/VBoxContainer/ButtonsVBox" unique_id=1010158175]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Load Game"
+
+[node name="SaveButton" type="Button" parent="CenterContainer/VBoxContainer/ButtonsVBox" unique_id=576195734]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Save Game"
+
+[node name="DebugButton" type="Button" parent="CenterContainer/VBoxContainer/ButtonsVBox" unique_id=1892345612]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.82, 0.35, 1)
+text = "🛠 Debug Mode"
+
+[node name="ExitButton" type="Button" parent="CenterContainer/VBoxContainer/ButtonsVBox" unique_id=1602824596]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+text = "Exit Game"
+
+[node name="VersionLabel" type="Label" parent="CenterContainer/VBoxContainer" unique_id=997987517]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.5, 0.55, 1)
+theme_override_font_sizes/font_size = 12
+text = "v0.1 Prototype"
+horizontal_alignment = 1
+
+[node name="ConfirmModal" type="PanelContainer" parent="." unique_id=731996824]
+visible = false
+custom_minimum_size = Vector2(400, 180)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -90.0
+offset_right = 200.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="ConfirmModal" unique_id=1744850731]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="ModalTitle" type="Label" parent="ConfirmModal/VBoxContainer" unique_id=527435582]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Start New Game?"
+horizontal_alignment = 1
+
+[node name="ModalMessage" type="Label" parent="ConfirmModal/VBoxContainer" unique_id=420877618]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+text = "You already have an existing save. Starting a new game will reset your bank to £5,000 and clear your current car."
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="ConfirmModal/VBoxContainer" unique_id=420491465]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ConfirmYesButton" type="Button" parent="ConfirmModal/VBoxContainer/HBoxContainer" unique_id=684829686]
+custom_minimum_size = Vector2(150, 36)
+layout_mode = 2
+text = "Yes, Start Fresh"
+
+[node name="ConfirmNoButton" type="Button" parent="ConfirmModal/VBoxContainer/HBoxContainer" unique_id=1230966184]
+custom_minimum_size = Vector2(150, 36)
+layout_mode = 2
+text = "Cancel"

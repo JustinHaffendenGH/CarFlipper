@@ -1,0 +1,458 @@
+[gd_scene format=3 uid="uid://dl60j51furrir"]
+
+[ext_resource type="Script" uid="uid://bdqdn2xkhnlum" path="res://main.gd" id="1_ig7tw"]
+
+[node name="Main" type="Node2D" unique_id=799952389]
+script = ExtResource("1_ig7tw")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=385463261]
+
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=300558936]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="CanvasLayer/Control" unique_id=1681662358]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="BlueprintArea" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer" unique_id=1482170546]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 1.5
+color = Color(0.0901961, 0.121569, 0.160784, 1)
+
+[node name="CarShape" type="Control" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea" unique_id=1977922144]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -120.0
+offset_top = -240.0
+offset_right = 120.0
+offset_bottom = 240.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Chassis" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=1095133943]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 20.0
+offset_right = -20.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.180392, 0.243137, 0.313726, 1)
+
+[node name="Cabin" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=477593416]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -80.0
+offset_right = 90.0
+offset_bottom = 100.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.24, 0.31, 0.39, 1)
+
+[node name="EngineBay" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=935491928]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -80.0
+offset_top = 30.0
+offset_right = 80.0
+offset_bottom = 130.0
+grow_horizontal = 2
+color = Color(0.14, 0.19, 0.25, 1)
+
+[node name="TireFL" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=1836100951]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 70.0
+offset_right = 25.0
+offset_bottom = 130.0
+color = Color(0.05, 0.05, 0.05, 1)
+
+[node name="TireFR" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=2057006966]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -25.0
+offset_top = 70.0
+offset_right = -5.0
+offset_bottom = 130.0
+grow_horizontal = 0
+color = Color(0.05, 0.05, 0.05, 1)
+
+[node name="TireRL" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=13959396]
+layout_mode = 0
+offset_left = 5.0
+offset_top = 350.0
+offset_right = 25.0
+offset_bottom = 410.0
+color = Color(0.05, 0.05, 0.05, 1)
+
+[node name="TireRR" type="ColorRect" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=1063898861]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -25.0
+offset_top = -130.0
+offset_right = -5.0
+offset_bottom = -70.0
+grow_horizontal = 0
+grow_vertical = 0
+color = Color(0.05, 0.05, 0.05, 1)
+
+[node name="BlueprintOverlay" type="Control" parent="CanvasLayer/Control/HBoxContainer/BlueprintArea/CarShape" unique_id=1491026235]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Sidebar" type="PanelContainer" parent="CanvasLayer/Control/HBoxContainer" unique_id=713090735]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar" unique_id=209815848]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="ScrollContainer" type="ScrollContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin" unique_id=1759395997]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="VBoxContainer" type="VBoxContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer" unique_id=116887339]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="CarInfoPanel" type="PanelContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1192985509]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/CarInfoPanel" unique_id=630337099]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/CarInfoPanel/Margin" unique_id=934589131]
+layout_mode = 2
+
+[node name="CarNameLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/CarInfoPanel/Margin/VBox" unique_id=1996504595]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "Vehicle: ..."
+autowrap_mode = 2
+
+[node name="MoneyLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/CarInfoPanel/Margin/VBox" unique_id=299164646]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.5, 0.8, 0.4, 1)
+text = "Bank: £..."
+
+[node name="DayTimeLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/CarInfoPanel/Margin/VBox" unique_id=1699530724]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.8, 0.4, 1)
+text = "Day 1 - 08:00"
+
+[node name="EnergyLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/CarInfoPanel/Margin/VBox" unique_id=1528354972]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.4, 0.8, 0.9, 1)
+text = "Energy: 100/100"
+
+[node name="HSeparatorTime" type="HSeparator" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1599318728]
+layout_mode = 2
+
+[node name="TimeLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1823685603]
+layout_mode = 2
+text = "Time & Energy"
+horizontal_alignment = 1
+
+[node name="EndDayButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=390607393]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "End Day (£20 Rent) - Sleep"
+
+[node name="BuyCoffeeButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=896203756]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Buy Coffee (£5 / +30 Energy)"
+
+[node name="HSeparator1" type="HSeparator" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=363731779]
+layout_mode = 2
+
+[node name="Label" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=420952702]
+layout_mode = 2
+text = "Diagnostic Tools"
+horizontal_alignment = 1
+
+[node name="ScanButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1096704886]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Plug in Solus Pro (Scan Faults)"
+
+[node name="MultimeterButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1729491570]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Grab Multimeter (Probe Wiring)"
+
+[node name="HSeparatorCosmetics" type="HSeparator" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=289442115]
+layout_mode = 2
+
+[node name="CosmeticsLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1936132088]
+layout_mode = 2
+text = "Cosmetics & Cleaning"
+horizontal_alignment = 1
+
+[node name="ShopSuppliesButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1648683555]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Buy Car Shampoo (£20 / 10 Uses)"
+
+[node name="SpongeButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1771291549]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Grab Sponge (Clean Car)"
+
+[node name="SuppliesLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1952786494]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.8, 1, 1)
+text = "Supplies: 0 Uses Left"
+horizontal_alignment = 1
+
+[node name="HSeparator2" type="HSeparator" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=216912221]
+layout_mode = 2
+
+[node name="PartsLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1991013395]
+layout_mode = 2
+text = "Identified Issues"
+horizontal_alignment = 1
+
+[node name="PartsContainer" type="VBoxContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=692730484]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="BumperButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/PartsContainer" unique_id=1995477616]
+visible = false
+layout_mode = 2
+
+[node name="RadiatorButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/PartsContainer" unique_id=1527459807]
+visible = false
+layout_mode = 2
+
+[node name="HeadlightsButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/PartsContainer" unique_id=1829760259]
+visible = false
+layout_mode = 2
+
+[node name="HSeparatorFluids" type="HSeparator" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1042609684]
+layout_mode = 2
+
+[node name="FluidsLabel" type="Label" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=797948514]
+layout_mode = 2
+text = "Vehicle Fluids"
+horizontal_alignment = 1
+
+[node name="FluidsDropdown" type="OptionButton" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=588280394]
+layout_mode = 2
+
+[node name="FluidsContainer" type="VBoxContainer" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=939203090]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Spacer" type="Control" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=303582510]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="SellButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=642730695]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.9, 0.1, 1)
+
+[node name="MenuButton" type="Button" parent="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer" unique_id=1595589552]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+text = "Back to Garage"
+
+[node name="SellBackdrop" type="ColorRect" parent="CanvasLayer/Control" unique_id=1799728746]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="SellModal" type="PanelContainer" parent="CanvasLayer/Control" unique_id=479213086]
+visible = false
+custom_minimum_size = Vector2(450, 350)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -225.0
+offset_top = -175.0
+offset_right = 225.0
+offset_bottom = 175.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Control/SellModal" unique_id=973030123]
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/Control/SellModal/Margin" unique_id=979454248]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CanvasLayer/Control/SellModal/Margin/VBox" unique_id=423681064]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "List Vehicle For Sale"
+horizontal_alignment = 1
+
+[node name="MarketValueLabel" type="Label" parent="CanvasLayer/Control/SellModal/Margin/VBox" unique_id=787722051]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.8, 1, 1)
+horizontal_alignment = 1
+
+[node name="HBox" type="HBoxContainer" parent="CanvasLayer/Control/SellModal/Margin/VBox" unique_id=690197462]
+layout_mode = 2
+
+[node name="AskingInput" type="LineEdit" parent="CanvasLayer/Control/SellModal/Margin/VBox/HBox" unique_id=1635502388]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Asking Price (£)"
+
+[node name="ListButton" type="Button" parent="CanvasLayer/Control/SellModal/Margin/VBox/HBox" unique_id=1578903738]
+layout_mode = 2
+text = "Publish Ad"
+
+[node name="HSeparator" type="HSeparator" parent="CanvasLayer/Control/SellModal/Margin/VBox" unique_id=1744886357]
+layout_mode = 2
+
+[node name="OffersLabel" type="Label" parent="CanvasLayer/Control/SellModal/Margin/VBox" unique_id=1892614801]
+layout_mode = 2
+text = "Incoming Offers (Wait for responses...)"
+horizontal_alignment = 1
+
+[node name="OffersScroll" type="ScrollContainer" parent="CanvasLayer/Control/SellModal/Margin/VBox" unique_id=1614447899]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="OffersVBox" type="VBoxContainer" parent="CanvasLayer/Control/SellModal/Margin/VBox/OffersScroll" unique_id=405071061]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="CancelSellButton" type="Button" parent="CanvasLayer/Control/SellModal/Margin/VBox" unique_id=212335734]
+layout_mode = 2
+text = "Cancel / Close"
+
+[node name="OrderModal" type="PanelContainer" parent="CanvasLayer/Control" unique_id=1164311413]
+visible = false
+custom_minimum_size = Vector2(400, 300)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -200.0
+offset_top = -150.0
+offset_right = 200.0
+offset_bottom = 150.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Margin" type="MarginContainer" parent="CanvasLayer/Control/OrderModal" unique_id=1316592355]
+layout_mode = 2
+theme_override_constants/margin_left = 15
+theme_override_constants/margin_top = 15
+theme_override_constants/margin_right = 15
+theme_override_constants/margin_bottom = 15
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/Control/OrderModal/Margin" unique_id=99825312]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=34624738]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Order Part"
+horizontal_alignment = 1
+
+[node name="PartNameLabel" type="Label" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=1129783320]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.6, 0.8, 1, 1)
+text = "Part: Unknown"
+horizontal_alignment = 1
+
+[node name="ConditionLabel" type="Label" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=584231575]
+layout_mode = 2
+text = "Condition:"
+
+[node name="ConditionOptions" type="OptionButton" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=26966627]
+layout_mode = 2
+
+[node name="DeliveryLabel" type="Label" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=1906677090]
+layout_mode = 2
+text = "Delivery Speed:"
+
+[node name="DeliveryOptions" type="OptionButton" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=1381941481]
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=301590084]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="HBox" type="HBoxContainer" parent="CanvasLayer/Control/OrderModal/Margin/VBox" unique_id=1816290962]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="CancelOrderButton" type="Button" parent="CanvasLayer/Control/OrderModal/Margin/VBox/HBox" unique_id=1080537762]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
+
+[node name="PlaceOrderButton" type="Button" parent="CanvasLayer/Control/OrderModal/Margin/VBox/HBox" unique_id=1078501465]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Place Order"
+
+[connection signal="pressed" from="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/ScanButton" to="." method="_on_scan_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/MultimeterButton" to="." method="_on_multimeter_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/SellButton" to="." method="_on_sell_button_pressed"]
+[connection signal="pressed" from="CanvasLayer/Control/HBoxContainer/Sidebar/Margin/ScrollContainer/VBoxContainer/MenuButton" to="." method="_on_menu_button_pressed"]

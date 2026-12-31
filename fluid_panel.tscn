@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dtdsqujkoyus7"]
+
+[ext_resource type="Script" uid="uid://b5xpyloroqsny" path="res://fluid_panel.gd" id="1_script"]
+
+[node name="FluidPanel" type="PanelContainer" unique_id=1064728523]
+script = ExtResource("1_script")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=1611313218]
+layout_mode = 2
+theme_override_constants/margin_left = 5
+theme_override_constants/margin_top = 5
+theme_override_constants/margin_right = 5
+theme_override_constants/margin_bottom = 5
+
+[node name="VBox" type="VBoxContainer" parent="Margin" unique_id=1227479106]
+layout_mode = 2
+
+[node name="NameLabel" type="Label" parent="Margin/VBox" unique_id=859308420]
+layout_mode = 2
+text = "Fluid Name"
+
+[node name="HBoxTop" type="HBoxContainer" parent="Margin/VBox" unique_id=441705146]
+layout_mode = 2
+
+[node name="CleanlinessLabel" type="Label" parent="Margin/VBox/HBoxTop" unique_id=77936590]
+layout_mode = 2
+text = "CLEAN"
+
+[node name="ProgressBar" type="ProgressBar" parent="Margin/VBox" unique_id=1773632851]
+layout_mode = 2
+max_value = 150.0
+
+[node name="HBoxBottom" type="HBoxContainer" parent="Margin/VBox" unique_id=1305183304]
+layout_mode = 2
+
+[node name="DrainButton" type="Button" parent="Margin/VBox/HBoxBottom" unique_id=782884890]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hold to Drain"
+
+[node name="FillButton" type="Button" parent="Margin/VBox/HBoxBottom" unique_id=831093988]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Hold to Fill"

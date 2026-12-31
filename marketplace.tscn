@@ -1,0 +1,167 @@
+[gd_scene format=3 uid="uid://dxy7uh571le3c"]
+
+[ext_resource type="Script" uid="uid://cavopgnujjai8" path="res://marketplace.gd" id="1_tdnfp"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_modal"]
+content_margin_left = 20.0
+content_margin_top = 20.0
+content_margin_right = 20.0
+content_margin_bottom = 20.0
+bg_color = Color(0.133333, 0.156863, 0.192157, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.25, 0.3, 0.38, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_right = 6
+corner_radius_bottom_left = 6
+
+[node name="Marketplace" type="Control" unique_id=1237779906]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tdnfp")
+
+[node name="TopNav" type="PanelContainer" parent="." unique_id=1155940365]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 23.0
+grow_horizontal = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="TopNav" unique_id=811696597]
+layout_mode = 2
+
+[node name="TitleLabel" type="Label" parent="TopNav/HBoxContainer" unique_id=1018682306]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "AutoTrader / CarBids"
+
+[node name="BalanceLabel" type="Label" parent="TopNav/HBoxContainer" unique_id=1925927025]
+layout_mode = 2
+text = "Funds: £5000"
+
+[node name="MenuButton" type="Button" parent="TopNav/HBoxContainer" unique_id=1434803636]
+layout_mode = 2
+text = "Back to Garage"
+
+[node name="TabContainer" type="TabContainer" parent="." unique_id=1263996105]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+current_tab = 0
+
+[node name="Buy Vehicles" type="Control" parent="TabContainer" unique_id=1964053321]
+layout_mode = 2
+metadata/_tab_index = 0
+
+[node name="ScrollContainer" type="ScrollContainer" parent="TabContainer/Buy Vehicles" unique_id=1328537479]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+horizontal_scroll_mode = 0
+
+[node name="ListingsVBox" type="VBoxContainer" parent="TabContainer/Buy Vehicles/ScrollContainer" unique_id=1916731911]
+custom_minimum_size = Vector2(600, 140)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 15
+
+[node name="Inbox (Offers)" type="Control" parent="TabContainer" unique_id=966582668]
+visible = false
+layout_mode = 2
+metadata/_tab_index = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="TabContainer/Inbox (Offers)" unique_id=104549747]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 20
+
+[node name="ScrollContainer" type="ScrollContainer" parent="TabContainer/Inbox (Offers)/MarginContainer" unique_id=667477513]
+layout_mode = 2
+
+[node name="MessagesVBox" type="VBoxContainer" parent="TabContainer/Inbox (Offers)/MarginContainer/ScrollContainer" unique_id=2007574686]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 15
+
+[node name="DetailModal" type="PanelContainer" parent="." unique_id=1322815493]
+custom_minimum_size = Vector2(500, 300)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -20.0
+offset_top = -20.0
+offset_right = 20.0
+offset_bottom = 20.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_modal")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DetailModal" unique_id=525439975]
+layout_mode = 2
+
+[node name="ModalTitle" type="Label" parent="DetailModal/VBoxContainer" unique_id=1656243691]
+layout_mode = 2
+
+[node name="ModalNotes" type="Label" parent="DetailModal/VBoxContainer" unique_id=626814203]
+custom_minimum_size = Vector2(450, 0)
+layout_mode = 2
+autowrap_mode = 2
+
+[node name="ModalPrice" type="Label" parent="DetailModal/VBoxContainer" unique_id=585581948]
+layout_mode = 2
+
+[node name="HSeparator" type="HSeparator" parent="DetailModal/VBoxContainer" unique_id=1748552175]
+layout_mode = 2
+
+[node name="HaggleContainer" type="HBoxContainer" parent="DetailModal/VBoxContainer" unique_id=103340405]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="OfferInput" type="LineEdit" parent="DetailModal/VBoxContainer/HaggleContainer" unique_id=702411470]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Enter Offer (£)"
+virtual_keyboard_type = 2
+
+[node name="MakeOfferButton" type="Button" parent="DetailModal/VBoxContainer/HaggleContainer" unique_id=429585259]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Make Offer"
+
+[node name="SellerFeedback" type="Label" parent="DetailModal/VBoxContainer" unique_id=1928236647]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.85, 0.4, 1)
+autowrap_mode = 2
+
+[node name="BuyButton" type="Button" parent="DetailModal/VBoxContainer" unique_id=271190529]
+layout_mode = 2
+
+[node name="CloseButton" type="Button" parent="DetailModal/VBoxContainer" unique_id=1315774251]
+layout_mode = 2
+text = "Close Ad"
