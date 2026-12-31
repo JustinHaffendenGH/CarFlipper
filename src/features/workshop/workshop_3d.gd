@@ -1095,96 +1095,25 @@ func _update_arm_tooltip(corner: String, screen_pos: Vector2) -> void:
 	_marker_tooltip.position = Vector2(tx, ty)
 
 func _set_layers_recursive(node: Node, layer_mask: int) -> void:
-	if node is VisualInstance3D:
-		(node as VisualInstance3D).layers = layer_mask
-	for child in node.get_children():
-		_set_layers_recursive(child, layer_mask)
+	WorkshopMeshUtils.set_layers_recursive(node, layer_mask)
 
 func _find_mesh_by_name(root: Node, target_name: String) -> MeshInstance3D:
-	if root is MeshInstance3D and (root.name == target_name or root.name.begins_with(target_name)):
-		return root as MeshInstance3D
-	for child in root.get_children():
-		var found := _find_mesh_by_name(child, target_name)
-		if found:
-			return found
-	return null
+	return WorkshopMeshUtils.find_mesh_by_name(root, target_name)
 
 func _find_body_mesh(root: Node) -> MeshInstance3D:
-	if root is MeshInstance3D and (root.name == "CarBody" or root.name.ends_with("_Body") or root.name == "body"):
-		return root as MeshInstance3D
-	for child in root.get_children():
-		var found := _find_body_mesh(child)
-		if found:
-			return found
-	return null
+	return WorkshopMeshUtils.find_body_mesh(root)
 
 func _is_exterior_trim_mesh(mesh_name: String) -> bool:
-	return (
-		mesh_name.contains("_Flare_")
-		or mesh_name.begins_with("FrontBumper")
-		or mesh_name.begins_with("RearBumper")
-		or mesh_name.begins_with("SideSkirt")
-	)
+	return WorkshopMeshUtils.is_exterior_trim_mesh(mesh_name)
 
 func _collect_exterior_trim_meshes(root: Node, out_list: Array) -> void:
-	if root is MeshInstance3D and _is_exterior_trim_mesh(root.name):
-		out_list.append(root as MeshInstance3D)
-	for child in root.get_children():
-		_collect_exterior_trim_meshes(child, out_list)
+	WorkshopMeshUtils.collect_exterior_trim_meshes(root, out_list)
 
 func _get_transform_relative_to(node: Node3D, ancestor: Node3D) -> Transform3D:
-	var xf := Transform3D.IDENTITY
-	var cur: Node = node
-	while cur != null and cur != ancestor:
-		if cur is Node3D:
-			xf = (cur as Node3D).transform * xf
-		cur = cur.get_parent()
-	return xf
+	return WorkshopMeshUtils.get_transform_relative_to(node, ancestor)
 
 func _extract_surface_triangles(mi: MeshInstance3D, surface_idx: int, xform: Transform3D, min_ny: float = -2.0) -> Dictionary:
-	var tris: Array = []
-	var faces := PackedVector3Array()
-	var aabb := AABB()
-	var has_aabb := false
-	if not mi or not mi.mesh or surface_idx >= mi.mesh.get_surface_count():
-		return {"tris": tris, "faces": faces, "aabb": aabb, "has_aabb": false}
-	var arrays := mi.mesh.surface_get_arrays(surface_idx)
-	if arrays.is_empty():
-		return {"tris": tris, "faces": faces, "aabb": aabb, "has_aabb": false}
-	var verts: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
-	var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
-	if verts.is_empty():
-		return {"tris": tris, "faces": faces, "aabb": aabb, "has_aabb": false}
-
-	var tri_count := indices.size() / 3 if not indices.is_empty() else verts.size() / 3
-	for t in range(tri_count):
-		var i0 := indices[t * 3] if not indices.is_empty() else t * 3
-		var i1 := indices[t * 3 + 1] if not indices.is_empty() else t * 3 + 1
-		var i2 := indices[t * 3 + 2] if not indices.is_empty() else t * 3 + 2
-		var a := xform * verts[i0]
-		var b := xform * verts[i1]
-		var c := xform * verts[i2]
-		faces.append(a)
-		faces.append(b)
-		faces.append(c)
-
-		if not has_aabb:
-			aabb = AABB(a, Vector3.ZERO)
-			has_aabb = true
-		else:
-			aabb = aabb.expand(a)
-		aabb = aabb.expand(b)
-		aabb = aabb.expand(c)
-
-		var n := (c - a).cross(b - a)
-		var nlen := n.length()
-		if nlen < 1e-6:
-			continue
-		n /= nlen
-		if n.y >= min_ny:
-			tris.append({"a": a, "b": b, "c": c, "n": n})
-
-	return {"tris": tris, "faces": faces, "aabb": aabb, "has_aabb": has_aabb}
+	return WorkshopMeshUtils.extract_surface_triangles(mi, surface_idx, xform, min_ny)
 
 func _setup_car_surface_data() -> void:
 	hood_tris.clear()
@@ -2612,54 +2541,7 @@ func refresh_computer_notifications() -> void:
 	_computer_screen_mat.emission = Color(1.0, 1.0, 1.0)
 
 func _build_computer_screen_texture(unread_msgs: int, unread_deliv: int) -> ImageTexture:
-	var w := 256
-	var h := 152
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0.05, 0.09, 0.15))
-
-	# Top taskbar / header bar
-	img.fill_rect(Rect2i(0, 0, w, 20), Color(0.09, 0.17, 0.28))
-	img.fill_rect(Rect2i(8, 6, 46, 8), Color(0.92, 0.72, 0.16)) # Garage logo bar
-	img.fill_rect(Rect2i(62, 7, 36, 6), Color(0.45, 0.65, 0.85))
-	img.fill_rect(Rect2i(104, 7, 36, 6), Color(0.32, 0.48, 0.65))
-
-	# Left sidebar (Marketplace / Orders / Offers)
-	img.fill_rect(Rect2i(8, 28, 56, 110), Color(0.08, 0.13, 0.21))
-	img.fill_rect(Rect2i(14, 36, 44, 10), Color(0.18, 0.46, 0.78))
-	img.fill_rect(Rect2i(14, 52, 40, 8), Color(0.24, 0.34, 0.46))
-	img.fill_rect(Rect2i(14, 66, 44, 8), Color(0.24, 0.34, 0.46))
-	img.fill_rect(Rect2i(14, 80, 36, 8), Color(0.24, 0.34, 0.46))
-
-	# Listing cards grid (2x2)
-	var card_colors := [Color(0.12, 0.20, 0.30), Color(0.11, 0.18, 0.28)]
-	for row in range(2):
-		for col in range(2):
-			var cx := 74 + col * 86
-			var cy := 28 + row * 56
-			img.fill_rect(Rect2i(cx, cy, 80, 48), card_colors[(row + col) % 2])
-			# Thumbnail block
-			img.fill_rect(Rect2i(cx + 5, cy + 5, 70, 22), Color(0.18, 0.34, 0.50))
-			# Accent car bar inside thumbnail
-			var bar_col := Color(0.82, 0.24, 0.22) if (row == 0 and col == 0) else (Color(0.25, 0.58, 0.88) if (row == 0) else Color(0.32, 0.70, 0.44))
-			img.fill_rect(Rect2i(cx + 18, cy + 12, 44, 9), bar_col)
-			# Title + price lines
-			img.fill_rect(Rect2i(cx + 5, cy + 31, 48, 5), Color(0.75, 0.82, 0.90))
-			img.fill_rect(Rect2i(cx + 5, cy + 39, 30, 5), Color(0.95, 0.78, 0.22))
-
-	# Notification badges (top-right) when unread messages or deliveries exist
-	if unread_msgs > 0 or unread_deliv > 0:
-		var badge_col := Color(1.0, 0.36, 0.22) if unread_msgs > 0 else Color(1.0, 0.74, 0.16)
-		img.fill_rect(Rect2i(w - 58, 2, 54, 16), badge_col)
-		img.fill_rect(Rect2i(w - 50, 6, 12, 8), Color(1.0, 0.98, 0.92))
-		img.fill_rect(Rect2i(w - 32, 8, 20, 4), Color(1.0, 0.98, 0.92))
-		# Outer alert border glow on header bottom
-		img.fill_rect(Rect2i(0, 19, w, 2), badge_col)
-		if unread_msgs > 0 and unread_deliv > 0:
-			# Second badge pill for deliveries
-			img.fill_rect(Rect2i(w - 86, 2, 24, 16), Color(1.0, 0.74, 0.16))
-			img.fill_rect(Rect2i(w - 80, 6, 12, 8), Color(0.12, 0.10, 0.06))
-
-	return ImageTexture.create_from_image(img)
+	return WorkshopTextures.build_computer_screen_texture(unread_msgs, unread_deliv)
 
 func _raycast_computer(screen_pos: Vector2) -> bool:
 	if not is_instance_valid(camera) or not is_instance_valid(world_root) or not is_instance_valid(computer_desk_node):
@@ -3387,45 +3269,7 @@ func capture_snapshot_async(save_path: String, use_hero_angle: bool = true) -> b
 # ---------------------------------------------------------------------------
 
 func _raycast_triangles(tris: Array, origin: Vector3, dir: Vector3, min_normal_dot: float) -> Dictionary:
-	var best_t := INF
-	var best_pos := Vector3.ZERO
-	var best_n := Vector3.UP
-	var found := false
-	var neg_dir := -dir
-
-	for tri in tris:
-		var a: Vector3 = tri["a"]
-		var b: Vector3 = tri["b"]
-		var c: Vector3 = tri["c"]
-		var n: Vector3 = tri["n"]
-		if n.dot(neg_dir) < min_normal_dot:
-			continue
-
-		var e1 := b - a
-		var e2 := c - a
-		var h := dir.cross(e2)
-		var det := e1.dot(h)
-		if absf(det) < 1e-6:
-			continue
-		var inv_det := 1.0 / det
-		var s := origin - a
-		var u := inv_det * s.dot(h)
-		if u < -0.001 or u > 1.001:
-			continue
-		var q := s.cross(e1)
-		var v := inv_det * dir.dot(q)
-		if v < -0.001 or u + v > 1.001:
-			continue
-		var t := inv_det * e2.dot(q)
-		if t > 0.001 and t < best_t:
-			best_t = t
-			best_pos = origin + dir * t
-			best_n = n
-			found = true
-
-	if not found:
-		return {}
-	return {"pos": best_pos, "normal": best_n.normalized()}
+	return WorkshopMeshUtils.raycast_triangles(tris, origin, dir, min_normal_dot)
 
 func _clear_dirt_decals() -> void:
 	for entry in dirt_decals:
