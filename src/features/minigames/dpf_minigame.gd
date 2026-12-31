@@ -3,37 +3,23 @@ extends Control
 signal completed(misses: int)
 signal cancelled()
 
-const DPF_MODEL_PATH := "res://models/dpf_filter.glb"
-const CLUTCH_TOOLS_MODEL_PATH := "res://models/clutch_assembly.glb"
-const RUST_TEX_PATH := "res://textures/clutch/bolt_rust_albedo.png"
-const VP_SIZE := Vector2(676, 414)
-
-# Torque specification (Nm): target ~45 Nm
-const TORQUE_MIN := 40.0
-const TORQUE_GOLD_MIN := 43.5
-const TORQUE_GOLD_MAX := 46.8
-const TORQUE_MAX := 49.5
-const TORQUE_OVER := 55.0
-
-# Stage 3 Thermal Regen thresholds
-const TEMP_MIN := 180.0
-const TEMP_MAX := 740.0
-const SWEET_LOW := 560.0
-const SWEET_HIGH := 660.0
-const OVERHEAT_LIMIT := 695.0
-
-# Cross-pattern torque order across all 8 flange bolts:
-# 0..3 = Inlet (Bot, Rear, Top, Front)  |  4..7 = Outlet (Bot, Rear, Top, Front)
-const BOLT_NAMES := [
-	"Inlet Bottom", "Inlet Rear", "Inlet Top", "Inlet Front",
-	"Outlet Bottom", "Outlet Rear", "Outlet Top", "Outlet Front",
-]
-const BOLT_NODE_NAMES := [
-	"DPFBolt_L_0", "DPFBolt_L_1", "DPFBolt_L_2", "DPFBolt_L_3",
-	"DPFBolt_R_0", "DPFBolt_R_1", "DPFBolt_R_2", "DPFBolt_R_3",
-]
-const BOLT_CROSS_ORDER := [2, 0, 3, 1, 6, 4, 7, 5] # Top -> Bot -> Front -> Rear per flange
-
+const DPF_MODEL_PATH := DPFConfig.DPF_MODEL_PATH
+const CLUTCH_TOOLS_MODEL_PATH := DPFConfig.CLUTCH_TOOLS_MODEL_PATH
+const RUST_TEX_PATH := DPFConfig.RUST_TEX_PATH
+const VP_SIZE := DPFConfig.VP_SIZE
+const TORQUE_MIN := DPFConfig.TORQUE_MIN
+const TORQUE_GOLD_MIN := DPFConfig.TORQUE_GOLD_MIN
+const TORQUE_GOLD_MAX := DPFConfig.TORQUE_GOLD_MAX
+const TORQUE_MAX := DPFConfig.TORQUE_MAX
+const TORQUE_OVER := DPFConfig.TORQUE_OVER
+const TEMP_MIN := DPFConfig.TEMP_MIN
+const TEMP_MAX := DPFConfig.TEMP_MAX
+const SWEET_LOW := DPFConfig.SWEET_LOW
+const SWEET_HIGH := DPFConfig.SWEET_HIGH
+const OVERHEAT_LIMIT := DPFConfig.OVERHEAT_LIMIT
+const BOLT_NAMES := DPFConfig.BOLT_NAMES
+const BOLT_NODE_NAMES := DPFConfig.BOLT_NODE_NAMES
+const BOLT_CROSS_ORDER := DPFConfig.BOLT_CROSS_ORDER
 enum ToolType { NONE = -1, SPANNER, IMPACT_DRIVER, TORQUE_WRENCH, WD40, GREASE_GUN }
 
 var part_id: String = "dpf_filter"
@@ -622,66 +608,13 @@ func _build_3d_scene() -> void:
 	_build_shipping_box()
 
 func _make_cardboard_texture() -> Texture2D:
-	var w := 128
-	var h := 128
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	for y in range(h):
-		var rib := sin(float(y) * 0.65) * 0.045
-		for x in range(w):
-			var speck := randf_range(-0.025, 0.025)
-			var c := Color(
-				clampf(0.62 + rib + speck, 0.0, 1.0),
-				clampf(0.46 + rib * 0.8 + speck, 0.0, 1.0),
-				clampf(0.28 + rib * 0.6 + speck, 0.0, 1.0),
-				1.0
-			)
-			img.set_pixel(x, y, c)
-	return ImageTexture.create_from_image(img)
+	return ShippingBoxBuilder.make_cardboard_texture()
 
 func _make_shipping_label_texture() -> Texture2D:
-	var w := 256
-	var h := 128
-	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0.95, 0.94, 0.90, 1.0))
-	# Red fragile banner along top
-	for y in range(8, 34):
-		for x in range(8, w - 8):
-			img.set_pixel(x, y, Color(0.84, 0.18, 0.14, 1.0))
-	# Dark border
-	for x in range(w):
-		for t in range(4):
-			img.set_pixel(x, t, Color(0.18, 0.16, 0.15, 1.0))
-			img.set_pixel(x, h - 1 - t, Color(0.18, 0.16, 0.15, 1.0))
-	for y in range(h):
-		for t in range(4):
-			img.set_pixel(t, y, Color(0.18, 0.16, 0.15, 1.0))
-			img.set_pixel(w - 1 - t, y, Color(0.18, 0.16, 0.15, 1.0))
-	# Address-line placeholders
-	for row_y in [48, 60, 72]:
-		var line_w := 160 if row_y == 48 else (128 if row_y == 60 else 182)
-		for y in range(row_y, row_y + 5):
-			for x in range(18, 18 + line_w):
-				img.set_pixel(x, y, Color(0.22, 0.24, 0.28, 1.0))
-	# Barcode stripes along bottom
-	var bx := 18
-	while bx < w - 20:
-		var bw := 2 if (bx % 5 == 0) else 4
-		for y in range(86, 114):
-			for dx in range(bw):
-				if bx + dx < w - 20:
-					img.set_pixel(bx + dx, y, Color(0.10, 0.10, 0.12, 1.0))
-		bx += bw + (3 if (bx % 7 == 0) else 5)
-	return ImageTexture.create_from_image(img)
+	return ShippingBoxBuilder.make_shipping_label_texture()
 
 func _add_box_panel(parent: Node3D, p_size: Vector3, p_pos: Vector3, p_mat: Material) -> MeshInstance3D:
-	var bm := BoxMesh.new()
-	bm.size = p_size
-	var mi := MeshInstance3D.new()
-	mi.mesh = bm
-	mi.material_override = p_mat
-	mi.position = p_pos
-	parent.add_child(mi)
-	return mi
+	return ShippingBoxBuilder.add_box_panel(parent, p_size, p_pos, p_mat)
 
 func _build_shipping_box() -> void:
 	_shipping_box = Node3D.new()
