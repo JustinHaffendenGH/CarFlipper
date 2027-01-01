@@ -60,6 +60,12 @@ var _no_start_reason: String = ""
 var _hard_start: bool = false
 var _crank_second_sfx: bool = false
 
+# Vehicle-specific real-time physical-modeling engine synthesizer
+var _engine_profile: String = "hatchback"
+var _engine_audio: Dictionary = {}
+var _starter_player: AudioStreamPlayer = null
+var _engine_synth: EngineSynth = null
+
 # UI nodes
 var _gauge_canvas: Control = null
 var _status_label: Label = null
@@ -73,6 +79,8 @@ var _warning_pills: Dictionary = {}
 func setup(car_dict: Dictionary) -> void:
 	car = car_dict
 	is_ev = (str(car.get("fuel", "ice")) == "ev") or (str(car.get("type", "ice")) == "ev")
+	_engine_profile = "ev" if is_ev else WorkshopCatalog.detect_body_type(car)
+	_setup_engine_audio()
 	car_year = int(car.get("year", 0))
 	if car_year <= 0:
 		var m := RegEx.new()
@@ -88,6 +96,51 @@ func setup(car_dict: Dictionary) -> void:
 		_base_peak_power = clampf(85.0 + (base_val / 28000.0) * 240.0, 85.0, 340.0)
 	_evaluate_car_health()
 
+func _setup_engine_audio() -> void:
+	if not is_instance_valid(_starter_player):
+		_starter_player = AudioStreamPlayer.new()
+		add_child(_starter_player)
+	if not is_instance_valid(_engine_synth):
+		_engine_synth = EngineSynth.new()
+		add_child(_engine_synth)
+	_engine_audio = Global.load_engine_audio(_engine_profile)
+	_engine_synth.configure(_engine_profile, is_ev, _engine_audio)
+
+func _play_engine_starter(_pitch: float = 1.0) -> void:
+	if is_instance_valid(_engine_synth):
+		_engine_synth.trigger_solenoid()
+
+func _play_ev_ready_once() -> void:
+	if Global.mute_sfx or not is_instance_valid(_starter_player):
+		return
+	var stream: AudioStream = _engine_audio.get("ready", null)
+	if stream:
+		_starter_player.stream = stream
+		_starter_player.pitch_scale = 1.0
+		_starter_player.volume_db = -2.0
+		_starter_player.play()
+	else:
+		Global.play_sound("ev_ready", 0.03)
+
+func _stop_engine_loops() -> void:
+	if is_instance_valid(_starter_player):
+		_starter_player.stop()
+	if is_instance_valid(_engine_synth):
+		_engine_synth.stop_all()
+
+func _update_engine_audio(_delta: float, rough: bool) -> void:
+	if not is_instance_valid(_engine_synth):
+		return
+	var throttle := 0.0
+	if engine_state == "dyno":
+		throttle = clampf(0.45 + _dyno_progress * 0.55, 0.0, 1.0)
+	elif engine_state == "running":
+		throttle = 0.92 if _rev_held else 0.08
+	_engine_synth.set_state(engine_state, _rpm_norm, throttle, rough, _hard_start)
+
+func _exit_tree() -> void:
+	_stop_engine_loops()
+
 func _evaluate_car_health() -> void:
 	_fault_count = 0
 	_bad_fluids.clear()
@@ -102,6 +155,13 @@ func _evaluate_car_health() -> void:
 	var broken_plugs := float(parts.get("spark_plugs", {}).get("health", 100.0)) < 100.0
 	var broken_charger := float(parts.get("onboard_charger", {}).get("health", 100.0)) < 100.0
 	var broken_fuel_air := (float(parts.get("map_sensor", {}).get("health", 100.0)) < 100.0) or (float(parts.get("pcv_valve", {}).get("health", 100.0)) < 100.0)
+	var broken_exhaust := float(parts.get("exhaust_backbox", {}).get("health", 100.0)) < 100.0
+	var broken_glow_plug := float(parts.get("glow_plug_harness", {}).get("health", 100.0)) < 100.0
+	if is_instance_valid(_engine_synth):
+		_engine_synth.set_faults({
+			"exhaust_fault": broken_exhaust,
+			"glow_plug_fault": broken_glow_plug,
+		})
 
 	if is_ev:
 		if broken_charger:
@@ -426,7 +486,7 @@ func _on_start_pressed() -> void:
 				return
 			engine_state = "running"
 			_target_rpm_norm = 0.08
-			Global.play_sound("ev_ready", 0.03)
+			_play_ev_ready_once()
 			_status_label.text = "EV READY — Inverter online." if _fault_count == 0 else "EV WARNING — Drive fault detected!"
 			_status_label.add_theme_color_override("font_color", Color(0.35, 0.95, 0.50) if _fault_count == 0 else Color(1.0, 0.68, 0.25))
 		else:
@@ -434,7 +494,7 @@ func _on_start_pressed() -> void:
 			_crank_timer = 1.50 if (_no_start_reason != "" or _hard_start) else 0.85
 			_crank_second_sfx = false
 			_idle_sfx_timer = 0.0
-			Global.play_sound("starter", 0.05)
+			_play_engine_starter(0.92 if _hard_start else 1.0)
 			_status_label.text = "Struggling to crank..." if _hard_start else ("Cranking starter motor..." if _no_start_reason == "" else "Cranking — no catch...")
 			_status_label.add_theme_color_override("font_color", Color(0.95, 0.82, 0.40))
 		_start_btn.text = ("STOP" if uses_push_start else "Key Off")
@@ -444,6 +504,10 @@ func _on_start_pressed() -> void:
 		_report_label.text = ""
 	elif engine_state == "running":
 		engine_state = "off"
+		if is_instance_valid(_starter_player):
+			_starter_player.stop()
+		if is_instance_valid(_engine_synth):
+			_engine_synth.trigger_shutoff()
 		_ignition_stage = 0
 		_rev_held = false
 		_target_rpm_norm = 0.0
@@ -490,12 +554,10 @@ func _process(delta: float) -> void:
 		_crank_timer -= delta
 		_target_rpm_norm = 0.06 + sin(_blink_phase * 3.0) * 0.025
 		_update_warning_pills(true)
-		if (_no_start_reason != "" or _hard_start) and not _crank_second_sfx and _crank_timer <= 0.72:
-			_crank_second_sfx = true
-			Global.play_sound("starter", 0.06, 0.93)
 		if _crank_timer <= 0.0:
 			if _no_start_reason != "":
 				engine_state = "off"
+				_stop_engine_loops()
 				_target_rpm_norm = 0.0
 				_pressure_norm = 0.0
 				_start_btn.text = ("START / STOP" if uses_push_start else "Key Off")
@@ -511,17 +573,18 @@ func _process(delta: float) -> void:
 				_update_warning_pills(true)
 			else:
 				engine_state = "running"
+				_rpm_norm = maxf(_rpm_norm, 0.22) # realistic ~1,250-1,400 RPM cold-start flare!
+				if is_instance_valid(_engine_synth):
+					_engine_synth.trigger_catch_flare()
 				_start_btn.disabled = false
 				_rev_btn.disabled = false
 				_dyno_btn.disabled = false
 				if _fault_count == 0 and _bad_fluids.is_empty():
 					_status_label.text = "Engine idling smoothly (~820 RPM). Hold Space/Rev to test throttle!"
 					_status_label.add_theme_color_override("font_color", Color(0.35, 0.95, 0.50))
-					Global.play_sound("engine_idle", 0.04, 1.0)
 				else:
 					_status_label.text = ("Hard start! " if _hard_start else "") + "Rough idle detected! Dashboard warnings lit."
 					_status_label.add_theme_color_override("font_color", Color(1.0, 0.65, 0.25))
-					Global.play_sound("engine_rough", 0.05, 0.96)
 				_idle_sfx_timer = 0.55
 
 	elif engine_state == "running":
@@ -532,18 +595,6 @@ func _process(delta: float) -> void:
 		else:
 			_target_rpm_norm = (0.06 if is_ev else 0.13)
 		_needle_jitter = (sin(_blink_phase * 2.7) * 0.028 + cos(_blink_phase * 4.3) * 0.015) if (rough and not is_ev) else 0.0
-		_idle_sfx_timer -= delta
-		if _idle_sfx_timer <= 0.0:
-			if is_ev:
-				if _rev_held:
-					Global.play_sound("ev_ready", 0.03, 1.25 + _rpm_norm * 0.35)
-					_idle_sfx_timer = 0.50
-				else:
-					_idle_sfx_timer = 0.70
-			else:
-				var pitch := 0.95 + _rpm_norm * 1.15
-				Global.play_sound("engine_rough" if rough else "engine_idle", 0.04, pitch)
-				_idle_sfx_timer = 0.36 if _rev_held else 0.58
 		_update_warning_pills(false)
 
 	elif engine_state == "dyno":
@@ -560,14 +611,6 @@ func _process(delta: float) -> void:
 		_peak_power = maxf(_peak_power, cur_power)
 		_dyno_points.append(Vector2(_dyno_progress, clampf(cur_power / _base_peak_power, 0.0, 1.05)))
 
-		_idle_sfx_timer -= delta
-		if _idle_sfx_timer <= 0.0:
-			if is_ev:
-				Global.play_sound("ev_ready", 0.02, 1.1 + _dyno_progress * 0.75)
-			else:
-				Global.play_sound("engine_rough" if rough else "engine_idle", 0.03, 0.95 + _dyno_progress * 1.25)
-			_idle_sfx_timer = 0.28
-
 		_update_warning_pills(false)
 		if _dyno_progress >= 1.0:
 			_finish_dyno()
@@ -578,6 +621,7 @@ func _process(delta: float) -> void:
 
 	var follow := 7.5 if engine_state != "off" else 5.0
 	_rpm_norm = clampf(lerpf(_rpm_norm, _target_rpm_norm + _needle_jitter, minf(1.0, delta * follow)), 0.0, 1.0)
+	_update_engine_audio(delta, _fault_count > 0 or not _bad_fluids.is_empty())
 	_push_pressed_anim = maxf(0.0, _push_pressed_anim - delta * 5.0)
 	if not uses_push_start and not _key_dragging:
 		var rest_angle := 70.0 if engine_state == "running" else (102.0 if engine_state == "cranking" else (35.0 if engine_state == "dyno" else _key_angle_deg))

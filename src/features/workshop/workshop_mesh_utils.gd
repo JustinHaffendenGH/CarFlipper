@@ -190,4 +190,3 @@ static func build_aligned_basis(normal: Vector3, preferred_forward: Vector3) -> 
 	x_axis = x_axis.normalized()
 	var z_axis := x_axis.cross(up).normalized()
 	return Basis(x_axis, up, z_axis).orthonormalized()
-

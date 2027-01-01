@@ -1550,7 +1550,7 @@ func _handle_mouse_move(mpos: Vector2, _rel: Vector2) -> void:
 			_spawn_sparks(mpos, Color(0.95, 0.88, 0.68), 1)
 			if _tape_sfx_cd <= 0.0:
 				_tape_sfx_cd = 0.12
-				Global.play_sound("scrub", 0.08, 1.48)
+				Global.play_sound("tape_rip", 0.08, 1.0)
 			if _tape_cut >= 1.0:
 				_dragging_tape = false
 				_s1_substep = 2
@@ -1983,7 +1983,7 @@ func _process(delta: float) -> void:
 			})
 		if _wd40_sfx_cd <= 0.0:
 			_wd40_sfx_cd = 0.11
-			Global.play_sound("scrub", 0.06, 1.72)
+			Global.play_sound("spray_can", 0.06, 1.0)
 
 		for i in range(8):
 			if _bolt_removed[i] or not _bolt_rusty[i]:
@@ -2032,7 +2032,7 @@ func _process(delta: float) -> void:
 			_ratchet_accum += delta
 			if _ratchet_accum >= 0.10:
 				_ratchet_accum = 0.0
-				Global.play_sound("ratchet", 0.05, 1.38)
+				Global.play_sound("impact_wrench", 0.05, 1.02)
 			if _bolt_unbolt[bi] >= 1.0:
 				_pop_bolt_out(bi)
 		elif _active_sensor_nut_idx != -1:
@@ -2044,7 +2044,7 @@ func _process(delta: float) -> void:
 			_ratchet_accum += delta
 			if _ratchet_accum >= 0.10:
 				_ratchet_accum = 0.0
-				Global.play_sound("ratchet", 0.05, 1.38)
+				Global.play_sound("impact_wrench", 0.05, 1.02)
 			if float(sd["nut_loosen"]) >= 1.0:
 				_complete_sensor_nut_unscrew(si)
 

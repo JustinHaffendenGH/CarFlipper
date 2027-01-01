@@ -2084,6 +2084,18 @@ func _process(delta: float) -> void:
 			_sponge_model.visible = not polisher_active
 		if is_instance_valid(_polisher_model):
 			_polisher_model.visible = polisher_active
+		if polisher_active:
+			var polishing_now := _sponge_root.visible and _is_scrubbing and _can_polish_energy
+			if polishing_now:
+				var speed_boost := clampf(_smoothed_stroke_speed / 220.0, 0.0, 1.0)
+				var tgt_vol := lerpf(-6.5, -2.5, speed_boost)
+				var tgt_pitch := lerpf(1.06, 1.28, speed_boost) + (0.05 if _tool_hud_sweet else 0.0)
+				Global.start_tool_loop("polisher_loop", tgt_vol, tgt_pitch)
+			else:
+				# Quiet idle hum while holding the active buffer
+				Global.stop_tool_loop("polisher_loop")
+		else:
+			Global.stop_tool_loop("polisher_loop")
 		if _sponge_root.visible:
 			var sp_smooth := clampf(delta * 24.0, 0.0, 1.0)
 			var anim_basis := _sponge_target_basis
@@ -2411,7 +2423,7 @@ func _gui_input(event: InputEvent) -> void:
 							arm["yaw"] = _clamp_arm_yaw(done_corner, atan2(-dz, dx))
 							arm["len"] = clampf(Vector2(dx, dz).length(), MIN_ARM_LEN, MAX_ARM_LEN)
 							_apply_arm_transform(done_corner)
-							Global.play_sound("repair")
+							Global.play_sound("lift_arm_lock", 0.05)
 							_spawn_clean_sparkles(jp_world, Vector3.UP, 6)
 						else:
 							_update_arm_visual_colors(done_corner)
@@ -3491,3 +3503,57 @@ func update_dirt_spot(spot_index: int, health: float) -> void:
 		decal.visible = false
 	else:
 		decal.visible = true
+
+func apply_mot_defect_visuals(car: Dictionary) -> void:
+	if not is_instance_valid(car_instance) or car.is_empty():
+		return
+	var mot := Global.get_car_mot(car)
+	var status := str(mot.get("status", "none"))
+	var bad_wipers := false
+	var bad_headlight := false
+	var bad_brake_light := false
+	if status == "fail":
+		for f in mot.get("failures", []):
+			if not (f is Dictionary) or bool(f.get("fixed", false)):
+				continue
+			var fid := str(f.get("id", ""))
+			if fid == "wiper_blades":
+				bad_wipers = true
+			elif fid == "headlight_bulb":
+				bad_headlight = true
+			elif fid == "brake_light_bulb":
+				bad_brake_light = true
+
+	# Tint front wiper blades weathered brown-grey when failed, sleek dark rubber when fixed
+	_tint_front_wipers(car_instance, bad_wipers)
+
+	# Visually fog/dim the failed headlight or taillight lens
+	if _headlight_mats.size() > 0:
+		var hl_mat: StandardMaterial3D = _headlight_mats[0]
+		if bad_headlight:
+			hl_mat.albedo_color = Color(0.28, 0.28, 0.30)
+			hl_mat.roughness = 0.65
+		else:
+			hl_mat.albedo_color = Color(0.82, 0.85, 0.90)
+			hl_mat.roughness = 0.15
+	if _taillight_mats.size() > 1:
+		var tl_mat: StandardMaterial3D = _taillight_mats[1]
+		if bad_brake_light:
+			tl_mat.albedo_color = Color(0.18, 0.06, 0.06)
+			tl_mat.roughness = 0.65
+		else:
+			tl_mat.albedo_color = Color(0.45, 0.06, 0.06)
+			tl_mat.roughness = 0.22
+
+func _tint_front_wipers(node: Node, worn: bool) -> void:
+	if node is MeshInstance3D and str(node.name).begins_with("FrontWiper_"):
+		var mi := node as MeshInstance3D
+		if worn:
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color(0.32, 0.25, 0.20)
+			m.roughness = 0.92
+			mi.material_override = m
+		else:
+			mi.material_override = null
+	for c in node.get_children():
+		_tint_front_wipers(c, worn)

@@ -30,9 +30,13 @@ var upgrades: Dictionary = {
 	"pro_scanner": false,
 	"trade_account": false,
 }
+var qualifications: Dictionary = {
+	"mot_tester": false,
+}
 
 const MARKET_TRENDS: Array = GameCatalogs.MARKET_TRENDS
 const UPGRADE_CATALOG: Dictionary = GameCatalogs.UPGRADE_CATALOG
+const QUALIFICATION_CATALOG: Dictionary = GameCatalogs.QUALIFICATION_CATALOG
 
 const SAVE_PATH = "user://savegame.json"
 
@@ -168,6 +172,113 @@ func _normalize_car(car: Dictionary) -> void:
 		car["roadworthy_verified"] = false
 	if not car.has("roadworthy_bonus_awarded"):
 		car["roadworthy_bonus_awarded"] = false
+	MOTService.ensure_car_mot(car)
+
+func _make_default_mot() -> Dictionary:
+	return MOTService.make_default_mot()
+
+func get_car_mot(car: Dictionary) -> Dictionary:
+	return MOTService.get_car_mot(car)
+
+func has_qualification(id: String) -> bool:
+	return bool(qualifications.get(id, false))
+
+func get_mot_fee(car: Dictionary) -> float:
+	if has_qualification("mot_tester"):
+		return 0.0
+	var mot := get_car_mot(car)
+	if str(mot.get("status", "none")) == "fail":
+		return GameCatalogs.MOT_RETEST_FEE
+	return GameCatalogs.MOT_OFFSITE_FEE
+
+func send_car_for_mot(car: Dictionary) -> Dictionary:
+	if car.is_empty():
+		return {"ok": false, "reason": "No vehicle selected."}
+	var mot := get_car_mot(car)
+	var status := str(mot.get("status", "none"))
+	if status == "pending":
+		return {"ok": false, "reason": "MOT test already in progress."}
+	if status == "pass":
+		return {"ok": false, "reason": "Vehicle already has a valid MOT."}
+	var fee := get_mot_fee(car)
+	if player_money < fee:
+		play_sound("error")
+		return {"ok": false, "reason": "Need £%d for the MOT fee." % int(fee)}
+	player_money -= fee
+	car["parts_spent"] = float(car.get("parts_spent", 0.0)) + fee
+	mot["status"] = "pending"
+	mot["tests_count"] = int(mot.get("tests_count", 0)) + 1
+	var eta_total := current_time_mins + GameCatalogs.MOT_DURATION_MINS
+	mot["due_day"] = current_day + int(eta_total / 1440)
+	mot["due_time_mins"] = eta_total % 1440
+	play_sound("buy")
+	save_game()
+	return {
+		"ok": true,
+		"fee": fee,
+		"due_day": mot["due_day"],
+		"due_time_mins": mot["due_time_mins"],
+	}
+
+func sync_mot_part_failures(car: Dictionary) -> void:
+	MOTService.sync_part_failures(car)
+
+func are_all_mot_failures_fixed(car: Dictionary) -> bool:
+	return MOTService.are_all_failures_fixed(car)
+
+func fix_mot_failure(car: Dictionary, failure_id: String) -> Dictionary:
+	if car.is_empty():
+		return {"ok": false, "reason": "No vehicle selected."}
+	var mot := get_car_mot(car)
+	var failures: Array = mot.get("failures", [])
+	for f in failures:
+		if not (f is Dictionary):
+			continue
+		if str(f.get("id", "")) != failure_id:
+			continue
+		if bool(f.get("fixed", false)):
+			return {"ok": false, "reason": "Already fixed."}
+		if str(f.get("source", "mot_item")) == "part":
+			return {"ok": false, "reason": "Fix this part in the Repairs tab."}
+		var cost := float(f.get("cost", 0.0))
+		var energy_cost := float(f.get("energy", 5))
+		var mins := int(f.get("mins", 15))
+		if player_money < cost:
+			play_sound("error")
+			return {"ok": false, "reason": "Need £%d for parts." % int(cost)}
+		if player_energy < energy_cost:
+			play_sound("error")
+			return {"ok": false, "reason": "Not enough energy (%d needed)." % int(energy_cost)}
+		player_money -= cost
+		player_energy -= energy_cost
+		car["parts_spent"] = float(car.get("parts_spent", 0.0)) + cost
+		f["fixed"] = true
+		advance_time(mins)
+		play_sound("repair")
+		save_game()
+		return {"ok": true, "name": str(f.get("name", failure_id))}
+	return {"ok": false, "reason": "Item not found."}
+
+func process_mot_tests() -> Array:
+	var results: Array = []
+	for car in garage_cars:
+		if car.is_empty():
+			continue
+		var res := MOTService.evaluate_due_mot(car, current_day, current_time_mins)
+		if not bool(res.get("resolved", false)):
+			continue
+		if str(res.get("status", "")) == "pass":
+			if float(res.get("bonus_awarded", 0.0)) > 0.0:
+				trader_reputation = clampf(trader_reputation + 0.05, 1.0, 5.0)
+			play_sound("chime", 0.03)
+		else:
+			play_sound("error", 0.03)
+		results.append({
+			"car_name": str(res.get("car_name", "Vehicle")),
+			"status": str(res.get("status", "fail")),
+			"failure_count": int(res.get("failure_count", 0)),
+		})
+	return results
 
 func _detect_body_type(car: Dictionary) -> String:
 	var model_str := str(car.get("model", car.get("name", ""))).to_lower()
@@ -799,6 +910,7 @@ func save_game() -> bool:
 		"trader_reputation": trader_reputation,
 		"current_trend_index": current_trend_index,
 		"upgrades": upgrades,
+		"qualifications": qualifications,
 		"mute_sfx": mute_sfx,
 	}
 	var file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
@@ -918,6 +1030,9 @@ func load_game() -> bool:
 			if data.has("upgrades") and data["upgrades"] is Dictionary:
 				for k in upgrades.keys():
 					upgrades[k] = bool(data["upgrades"].get(k, false))
+			if data.has("qualifications") and data["qualifications"] is Dictionary:
+				for k in qualifications.keys():
+					qualifications[k] = bool(data["qualifications"].get(k, false))
 			if data.has("mute_sfx"):
 				mute_sfx = bool(data["mute_sfx"])
 			print("Save loaded successfully!")
@@ -929,35 +1044,118 @@ func load_game() -> bool:
 var sfx_pool: Array[AudioStreamPlayer] = []
 var sfx_cursor: int = 0
 var mute_sfx: bool = false
+var _tool_loop_player: AudioStreamPlayer = null
+var _tool_loop_active_key: String = ""
 var buy_sound: AudioStream
 var repair_sound: AudioStream
 var scrub_sound: AudioStream
-var lift_sound: AudioStreamWAV
-var hood_sound: AudioStreamWAV
-var chime_sound: AudioStreamWAV
-var fluid_sound: AudioStreamWAV
-var error_sound: AudioStreamWAV
-var ratchet_sound: AudioStreamWAV
-var bolt_pop_sound: AudioStreamWAV
-var part_clunk_sound: AudioStreamWAV
-var torque_click_sound: AudioStreamWAV
-var plug_clip_sound: AudioStreamWAV
-var spark_sound: AudioStreamWAV
-var starter_sound: AudioStreamWAV
-var engine_idle_sound: AudioStreamWAV
-var engine_rough_sound: AudioStreamWAV
-var ev_ready_sound: AudioStreamWAV
+var sponge_scrub_sound: AudioStream
+var polisher_loop_sound: AudioStream
+var lift_arm_lock_sound: AudioStream
+var impact_wrench_sound: AudioStream
+var spray_can_sound: AudioStream
+var tape_rip_sound: AudioStream
+var wire_brush_sound: AudioStream
+var lift_sound: AudioStream
+var hood_sound: AudioStream
+var chime_sound: AudioStream
+var fluid_sound: AudioStream
+var error_sound: AudioStream
+var ratchet_sound: AudioStream
+var ratchet_variants: Array[AudioStream] = []
+var bolt_pop_sound: AudioStream
+var part_clunk_sound: AudioStream
+var torque_click_sound: AudioStream
+var plug_clip_sound: AudioStream
+var spark_sound: AudioStream
+var starter_sound: AudioStream
+var engine_idle_sound: AudioStream
+var engine_rough_sound: AudioStream
+var ev_ready_sound: AudioStream
+
+func _load_wav_or_fallback(res_path: String, fallback: AudioStream = null, loop_forward: bool = false) -> AudioStream:
+	var stream: AudioStream = null
+	if ResourceLoader.exists(res_path):
+		stream = load(res_path) as AudioStream
+	if stream == null:
+		stream = fallback
+	if loop_forward and stream is AudioStreamWAV:
+		var wav := stream as AudioStreamWAV
+		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		var sample_bytes := 2 if wav.format == AudioStreamWAV.FORMAT_16_BITS else 1
+		var channels := 2 if wav.stereo else 1
+		if sample_bytes * channels > 0:
+			wav.loop_begin = 0
+			wav.loop_end = wav.data.size() / (sample_bytes * channels)
+	return stream
 
 func setup_audio() -> void:
 	sfx_pool.clear()
-	for i in range(6):
+	for i in range(8):
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		sfx_pool.append(p)
-	buy_sound = load("res://sounds/buy.wav")
-	repair_sound = load("res://sounds/repair.wav")
-	scrub_sound = load("res://sounds/scrub.wav")
+	_tool_loop_player = AudioStreamPlayer.new()
+	add_child(_tool_loop_player)
 	_build_procedural_sfx()
+	buy_sound = _load_wav_or_fallback("res://sounds/buy.wav", buy_sound)
+	repair_sound = _load_wav_or_fallback("res://sounds/repair.wav", repair_sound)
+	sponge_scrub_sound = _load_wav_or_fallback("res://sounds/sponge_scrub.wav")
+	scrub_sound = _load_wav_or_fallback("res://sounds/scrub.wav", sponge_scrub_sound)
+	polisher_loop_sound = _load_wav_or_fallback("res://sounds/polisher_loop.wav", null, true)
+	lift_arm_lock_sound = _load_wav_or_fallback("res://sounds/lift_arm_lock.wav", part_clunk_sound)
+	impact_wrench_sound = _load_wav_or_fallback("res://sounds/impact_wrench.wav", ratchet_sound)
+	spray_can_sound = _load_wav_or_fallback("res://sounds/spray_can.wav", scrub_sound)
+	tape_rip_sound = _load_wav_or_fallback("res://sounds/tape_rip.wav", scrub_sound)
+	wire_brush_sound = _load_wav_or_fallback("res://sounds/wire_brush.wav", scrub_sound)
+	lift_sound = _load_wav_or_fallback("res://sounds/lift.wav", lift_sound)
+	hood_sound = _load_wav_or_fallback("res://sounds/hood.wav", hood_sound)
+	chime_sound = _load_wav_or_fallback("res://sounds/chime.wav", chime_sound)
+	fluid_sound = _load_wav_or_fallback("res://sounds/fluid.wav", fluid_sound)
+	error_sound = _load_wav_or_fallback("res://sounds/error.wav", error_sound)
+	ratchet_variants.clear()
+	for rpath in ["res://sounds/ratchet_click.wav", "res://sounds/ratchet_click_2.wav", "res://sounds/ratchet_click_3.wav"]:
+		var rs := _load_wav_or_fallback(rpath, null)
+		if rs:
+			ratchet_variants.append(rs)
+	if not ratchet_variants.is_empty():
+		ratchet_sound = ratchet_variants[0]
+	bolt_pop_sound = _load_wav_or_fallback("res://sounds/bolt_pop.wav", bolt_pop_sound)
+	part_clunk_sound = _load_wav_or_fallback("res://sounds/part_clunk.wav", part_clunk_sound)
+	torque_click_sound = _load_wav_or_fallback("res://sounds/torque_click.wav", torque_click_sound)
+	plug_clip_sound = _load_wav_or_fallback("res://sounds/plug_clip.wav", plug_clip_sound)
+	spark_sound = _load_wav_or_fallback("res://sounds/spark.wav", spark_sound)
+	starter_sound = _load_wav_or_fallback("res://sounds/engines/hatchback/crank_loop.wav", starter_sound)
+	engine_idle_sound = _load_wav_or_fallback("res://sounds/engines/hatchback/idle.wav", engine_idle_sound, true)
+	ev_ready_sound = _load_wav_or_fallback("res://sounds/engines/ev/ev_ready.wav", ev_ready_sound)
+
+func load_engine_audio(profile: String) -> Dictionary:
+	var key := profile if profile in ["van", "hatchback", "sedan", "coupe", "ev"] else "hatchback"
+	if key == "ev":
+		return {
+			"ready": _load_wav_or_fallback("res://sounds/engines/ev/ev_ready.wav", ev_ready_sound),
+			"drive": _load_wav_or_fallback("res://sounds/engines/ev/ev_drive.wav", null, true),
+		}
+	var base := "res://sounds/engines/%s/" % key
+	var bank := {
+		"crank_start": _load_wav_or_fallback(base + "crank_start.wav", starter_sound),
+		"crank_loop": _load_wav_or_fallback(base + "crank_loop.wav", starter_sound, true),
+		"catch_flare": _load_wav_or_fallback(base + "catch_flare.wav", null),
+		"idle": _load_wav_or_fallback(base + "idle.wav", engine_idle_sound, true),
+		"rpm_low": _load_wav_or_fallback(base + "rpm_low.wav", engine_idle_sound, true),
+		"rpm_mid": _load_wav_or_fallback(base + "rpm_mid.wav", engine_idle_sound, true),
+		"rpm_high": _load_wav_or_fallback(base + "rpm_high.wav", engine_idle_sound, true),
+	}
+	var mech_path := base + "mech_clatter.wav"
+	if ResourceLoader.exists(mech_path):
+		bank["mech_clatter"] = _load_wav_or_fallback(mech_path, null, true)
+	var turbo_path := base + "turbo_whine.wav"
+	if ResourceLoader.exists(turbo_path):
+		bank["turbo_whine"] = _load_wav_or_fallback(turbo_path, null, true)
+	var shutoff_path := base + "shutoff.wav"
+	if ResourceLoader.exists(shutoff_path):
+		bank["shutoff"] = _load_wav_or_fallback(shutoff_path, null)
+	return bank
 
 func _build_procedural_sfx() -> void:
 	var bank := ProceduralSfx.build_all()
@@ -977,37 +1175,79 @@ func _build_procedural_sfx() -> void:
 	engine_rough_sound = bank["engine_rough_sound"]
 	ev_ready_sound = bank["ev_ready_sound"]
 
-func play_sound(type: String, pitch_jitter: float = 0.06, base_pitch: float = 1.0) -> void:
+func _resolve_sfx_stream(type: String) -> AudioStream:
+	match type:
+		"buy": return buy_sound
+		"repair": return repair_sound
+		"scrub": return scrub_sound
+		"sponge_scrub": return sponge_scrub_sound
+		"polisher_loop": return polisher_loop_sound
+		"lift_arm_lock": return lift_arm_lock_sound
+		"impact_wrench": return impact_wrench_sound
+		"spray_can": return spray_can_sound
+		"tape_rip": return tape_rip_sound
+		"wire_brush": return wire_brush_sound
+		"lift": return lift_sound
+		"hood": return hood_sound
+		"chime": return chime_sound
+		"fluid": return fluid_sound
+		"error": return error_sound
+		"ratchet":
+			if not ratchet_variants.is_empty():
+				return ratchet_variants[randi() % ratchet_variants.size()]
+			return ratchet_sound
+		"bolt_pop": return bolt_pop_sound
+		"part_clunk": return part_clunk_sound
+		"torque_click": return torque_click_sound
+		"plug_clip": return plug_clip_sound
+		"spark": return spark_sound
+		"starter": return starter_sound
+		"engine_idle": return engine_idle_sound
+		"engine_rough": return engine_rough_sound
+		"ev_ready": return ev_ready_sound
+	return null
+
+func play_sound(type: String, pitch_jitter: float = 0.06, base_pitch: float = 1.0, volume_db: float = 0.0) -> void:
 	if mute_sfx or sfx_pool.is_empty():
 		return
-	var stream: AudioStream = null
-	match type:
-		"buy": stream = buy_sound
-		"repair": stream = repair_sound
-		"scrub": stream = scrub_sound
-		"lift": stream = lift_sound
-		"hood": stream = hood_sound
-		"chime": stream = chime_sound
-		"fluid": stream = fluid_sound
-		"error": stream = error_sound
-		"ratchet": stream = ratchet_sound
-		"bolt_pop": stream = bolt_pop_sound
-		"part_clunk": stream = part_clunk_sound
-		"torque_click": stream = torque_click_sound
-		"plug_clip": stream = plug_clip_sound
-		"spark": stream = spark_sound
-		"starter": stream = starter_sound
-		"engine_idle": stream = engine_idle_sound
-		"engine_rough": stream = engine_rough_sound
-		"ev_ready": stream = ev_ready_sound
+	var stream := _resolve_sfx_stream(type)
 	if not stream:
 		return
 	var player: AudioStreamPlayer = sfx_pool[sfx_cursor]
 	sfx_cursor = (sfx_cursor + 1) % sfx_pool.size()
 	player.stream = stream
+	player.volume_db = volume_db
 	var jitter := randf_range(1.0 - pitch_jitter, 1.0 + pitch_jitter) if pitch_jitter > 0.0 else 1.0
 	player.pitch_scale = maxf(0.25, base_pitch * jitter)
 	player.play()
+
+func start_tool_loop(type: String, volume_db: float = -6.0, pitch: float = 1.0) -> void:
+	if mute_sfx or not is_instance_valid(_tool_loop_player):
+		return
+	var stream := _resolve_sfx_stream(type)
+	if not stream:
+		return
+	if _tool_loop_active_key != type or _tool_loop_player.stream != stream:
+		_tool_loop_player.stream = stream
+		_tool_loop_active_key = type
+	_tool_loop_player.volume_db = volume_db
+	_tool_loop_player.pitch_scale = maxf(0.25, pitch)
+	if not _tool_loop_player.playing:
+		_tool_loop_player.play()
+
+func update_tool_loop(volume_db: float, pitch: float) -> void:
+	if not is_instance_valid(_tool_loop_player) or not _tool_loop_player.playing:
+		return
+	_tool_loop_player.volume_db = volume_db
+	_tool_loop_player.pitch_scale = maxf(0.25, pitch)
+
+func stop_tool_loop(type: String = "") -> void:
+	if not is_instance_valid(_tool_loop_player):
+		return
+	if type != "" and _tool_loop_active_key != type:
+		return
+	_tool_loop_player.stop()
+	_tool_loop_active_key = ""
 
 
 func setup_button_animations() -> void:
@@ -1066,6 +1306,7 @@ func advance_time(mins: int) -> Array:
 	while current_time_mins >= 1440:
 		current_time_mins -= 1440
 		_advance_day_world_state()
+	process_mot_tests()
 	return process_deliveries()
 
 func end_day() -> Dictionary:
@@ -1076,11 +1317,13 @@ func end_day() -> Dictionary:
 	player_energy = max_energy
 	_advance_day_world_state()
 	var arrived := process_deliveries()
+	var mot_results := process_mot_tests()
 	save_game()
 	return {
 		"day": current_day,
 		"rent_paid": maxf(0.0, money_before - player_money),
 		"arrived_parts": arrived,
+		"mot_results": mot_results,
 		"new_offers": max(0, messages.size() - msgs_before),
 		"trend_changed": current_trend_index != trend_before,
 		"active_trend": get_active_trend(),
@@ -1135,13 +1378,26 @@ func show_day_summary_modal(summary: Dictionary) -> void:
 	if bool(summary.get("trend_changed", false)):
 		trend_line = "NEW! " + trend_line
 
+	var mot_results: Array = summary.get("mot_results", [])
+	var mot_lines := []
+	for mr in mot_results:
+		if mr is Dictionary:
+			var st := str(mr.get("status", "fail")).to_upper()
+			var cnt := int(mr.get("failure_count", 0))
+			mot_lines.append("%s (%s%s)" % [
+				str(mr.get("car_name", "Car")),
+				st,
+				"" if st == "PASS" else ", %d fail" % cnt,
+			])
+
 	var body := Label.new()
 	body.autowrap_mode = TextServer.AUTOWRAP_WORD
 	body.add_theme_font_size_override("font_size", 17)
-	body.text = "• Rent Paid: -£%d\n• Energy Restored: %d/%d\n• Parts Delivered: %s\n• New Buyer Messages: %d\n• Market Trend: %s\n• Bank Balance: £%d  |  ⭐ %.1f/5.0" % [
+	body.text = "• Rent Paid: -£%d\n• Energy Restored: %d/%d\n• Parts Delivered: %s\n• MOT Returns: %s\n• New Buyer Messages: %d\n• Market Trend: %s\n• Bank Balance: £%d  |  ⭐ %.1f/5.0" % [
 		int(summary.get("rent_paid", 20.0)),
 		int(player_energy), int(max_energy),
 		", ".join(part_names) if not part_names.is_empty() else "None",
+		", ".join(mot_lines) if not mot_lines.is_empty() else "None",
 		new_offers,
 		trend_line,
 		int(summary.get("bank", player_money)),

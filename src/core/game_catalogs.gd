@@ -72,3 +72,41 @@ const FLUID_POOL = {
 	"brake_fluid": {"name": "Brake Fluid", "cost_per_unit": 15.0, "type": "both"},
 	"washer_fluid": {"name": "Washer Fluid", "cost_per_unit": 5.0, "type": "both"}
 }
+
+const MOT_OFFSITE_FEE: float = 55.0
+const MOT_RETEST_FEE: float = 20.0
+const MOT_DURATION_MINS: int = 120
+const MOT_VALUE_BONUS_PCT: float = 0.08
+
+const MOT_CRITICAL_PARTS: Array[String] = [
+	"brake_lines",
+	"exhaust_backbox",
+	"dpf_filter",
+	"lambda_sensor",
+	"abs_sensor_wiring",
+	"front_upper_control_arm",
+	"oxygen_sensor_loom",
+	"egr_valve",
+]
+
+const MOT_FAIL_ITEMS: Dictionary = {
+	"headlight_bulb": {"name": "Headlight Bulb (Dipped Beam)", "cost": 18.0, "energy": 5, "mins": 15, "category": "Lighting"},
+	"brake_light_bulb": {"name": "Brake Light Bulb", "cost": 12.0, "energy": 4, "mins": 10, "category": "Lighting"},
+	"indicator_bulb": {"name": "Indicator Bulb", "cost": 10.0, "energy": 4, "mins": 10, "category": "Lighting"},
+	"number_plate_bulb": {"name": "Number Plate Bulb", "cost": 8.0, "energy": 3, "mins": 10, "category": "Lighting"},
+	"wiper_blades": {"name": "Front Wiper Blades", "cost": 28.0, "energy": 5, "mins": 10, "category": "Visibility"},
+	"tyre_tread": {"name": "Worn Tyre (Below 1.6mm)", "cost": 85.0, "energy": 10, "mins": 30, "category": "Tyres"},
+	"headlight_alignment": {"name": "Headlight Beam Aim", "cost": 0.0, "energy": 8, "mins": 20, "category": "Lighting"},
+	"brake_pad_wear": {"name": "Front Brake Pads", "cost": 65.0, "energy": 12, "mins": 35, "category": "Brakes"},
+	"track_rod_end": {"name": "Track Rod End (Play)", "cost": 55.0, "energy": 12, "mins": 30, "category": "Suspension"},
+	"horn_fault": {"name": "Horn Not Working", "cost": 22.0, "energy": 6, "mins": 20, "category": "Electrical"},
+}
+
+const QUALIFICATION_CATALOG: Dictionary = {
+	"mot_tester": {
+		"name": "DVSA MOT Tester Certificate",
+		"cost": 2500.0,
+		"min_rep": 3.5,
+		"desc": "Future unlock: perform MOT inspections in your own garage bay with no offsite fee or 2-hour wait.",
+	},
+}

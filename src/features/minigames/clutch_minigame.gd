@@ -794,7 +794,7 @@ func _process(delta: float) -> void:
 			})
 		if _wd40_sfx_cd <= 0.0:
 			_wd40_sfx_cd = 0.11
-			Global.play_sound("scrub", 0.06, 1.75)
+			Global.play_sound("spray_can", 0.06, 1.0)
 
 		for i in range(6):
 			if _bolt_removed[i] or not _bolt_rusty[i]:
@@ -819,7 +819,7 @@ func _process(delta: float) -> void:
 		_ratchet_accum += delta
 		if _ratchet_accum >= 0.11:
 			_ratchet_accum = 0.0
-			Global.play_sound("ratchet", 0.05, 1.35)
+			Global.play_sound("impact_wrench", 0.05, 1.0)
 		if _bolt_unbolt[idx] >= 1.0:
 			_pop_bolt_out(idx)
 
@@ -861,7 +861,7 @@ func _process(delta: float) -> void:
 		_ratchet_accum += delta
 		if _ratchet_accum >= 0.11:
 			_ratchet_accum = 0.0
-			Global.play_sound("ratchet", 0.05, 1.30)
+			Global.play_sound("impact_wrench", 0.05, 0.96)
 		if _bell_bolts_progress[bi] >= 1.0:
 			_complete_bell_bolt(bi)
 
@@ -1201,7 +1201,7 @@ func _handle_mouse_move(mpos: Vector2, rel: Vector2) -> void:
 				_resurface_progress = minf(1.0, _resurface_progress + move_dist * 0.00145)
 				_spawn_sparks(mpos, Color(0.85, 0.90, 0.98), 2)
 				if _scrub_sfx_cd <= 0.0:
-					Global.play_sound("scrub", 0.10)
+					Global.play_sound("wire_brush", 0.08, 1.0)
 					_scrub_sfx_cd = 0.14
 				if _resurface_progress >= 1.0:
 					_scrubbing = false

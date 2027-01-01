@@ -343,12 +343,12 @@ func _build_stage0_ui() -> void:
 		btn.pressed.connect(func():
 			if _bolts_rust[i] > 0:
 				_bolts_rust[i] -= 1
-				Global.play_sound("repair", -0.18)
+				Global.play_sound("ratchet", 0.06, 0.84)
 				_set_feedback("Broke rust loose on %s! Click again to remove." % bolt_names[i], Color(1.0, 0.78, 0.32))
 				_rebuild_stage_ui()
 			else:
 				_bolts_removed[i] = true
-				Global.play_sound("repair", 0.08)
+				Global.play_sound("bolt_pop", 0.06, 1.04)
 				_set_feedback("Removed %s." % bolt_names[i], Color(0.55, 0.95, 0.65))
 				_check_stage0_done()
 		)
@@ -364,7 +364,7 @@ func _build_stage0_ui() -> void:
 			btn.modulate = Color(0.55, 1.0, 0.60)
 		btn.pressed.connect(func():
 			_hangers_removed[i] = true
-			Global.play_sound("repair", -0.04)
+			Global.play_sound("plug_clip", 0.06, 0.88)
 			_set_feedback("Popped %s off its rubber mount." % hanger_names[i], Color(0.55, 0.95, 0.65))
 			_check_stage0_done()
 		)
@@ -378,7 +378,7 @@ func _build_stage0_ui() -> void:
 		wd_btn.pressed.connect(func():
 			_bolts_rust[0] = 0
 			_bolts_rust[1] = 0
-			Global.play_sound("scrub", 0.05, 1.7)
+			Global.play_sound("spray_can", 0.05, 1.0)
 			_set_feedback("Sprayed WD-40! Rust soaked loose on both flange bolts ✓.", Color(0.45, 0.94, 1.0))
 			_rebuild_stage_ui()
 		)
@@ -403,7 +403,7 @@ func _build_stage1_ui() -> void:
 	drop_btn.pressed.connect(func():
 		_swap_step = 1
 		_target_x = -1.8
-		Global.play_sound("repair", -0.12)
+		Global.play_sound("part_clunk", 0.05, 0.88)
 		_set_feedback("Old rusted muffler lowered! Lift the new stainless unit in.", Color(0.95, 0.82, 0.40))
 		_rebuild_stage_ui()
 	)
@@ -442,7 +442,7 @@ func _build_stage2_ui() -> void:
 			btn.modulate = Color(0.55, 1.0, 0.60)
 		btn.pressed.connect(func():
 			_hangers_fitted[i] = true
-			Global.play_sound("repair", 0.04)
+			Global.play_sound("plug_clip", 0.05, 1.04)
 			_set_feedback("Seated %s." % hanger_names[i], Color(0.55, 0.95, 0.65))
 			_check_stage2_done()
 		)
@@ -459,7 +459,7 @@ func _build_stage2_ui() -> void:
 			btn.modulate = Color(0.55, 1.0, 0.60)
 		btn.pressed.connect(func():
 			_bolts_torqued[i] = true
-			Global.play_sound("repair", 0.14)
+			Global.play_sound("torque_click", 0.04, 1.05)
 			_set_feedback("%s torqued to 40 Nm." % bolt_names[i], Color(0.55, 0.95, 0.65))
 			_check_stage2_done()
 		)

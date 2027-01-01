@@ -376,6 +376,15 @@ func _populate_bay_buttons() -> void:
 			badge_row.add_child(UITheme.make_badge("BAY %d" % (i + 1), UITheme.ACCENT, 10))
 			badge_row.add_child(UITheme.make_badge("EV" if is_ev else "ICE", UITheme.ACCENT if is_ev else UITheme.TEXT_MUTED, 10))
 			badge_row.add_child(UITheme.make_badge("READY TO SELL" if ready else "%d%% RESTORED" % pct, UITheme.SUCCESS if ready else UITheme.WARNING, 10))
+			var mot_d := Global.get_car_mot(car)
+			var mot_st := str(mot_d.get("status", "none"))
+			if mot_st == "pass":
+				badge_row.add_child(UITheme.make_badge("MOT PASS", UITheme.SUCCESS, 10))
+			elif mot_st == "pending":
+				badge_row.add_child(UITheme.make_badge("MOT TEST...", UITheme.ACCENT, 10))
+			elif mot_st == "fail":
+				var unfixed_cnt := MOTService.get_unfixed_count(car)
+				badge_row.add_child(UITheme.make_badge("MOT FAIL (%d)" % unfixed_cnt if unfixed_cnt > 0 else "MOT RETEST", UITheme.DANGER, 10))
 			info_v.add_child(badge_row)
 
 			var name_lbl := Label.new()

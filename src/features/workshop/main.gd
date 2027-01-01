@@ -129,6 +129,7 @@ var _dirt_bar: ProgressBar = null
 var _polish_bar: ProgressBar = null
 var _drawer_parts_vbox: VBoxContainer = null
 var _drawer_fluids_vbox: VBoxContainer = null
+var _drawer_mot_vbox: VBoxContainer = null
 
 var filling_fluid: String = ""
 var draining_fluid: String = ""
@@ -506,9 +507,6 @@ func _on_3d_polish_progress(new_polish: float, is_completed: bool, screen_pos: V
 	if active_tool != "polisher":
 		return
 	Global.current_car["paint_polish"] = snappedf(new_polish, 0.01)
-	if scrub_sound_cooldown <= 0.0:
-		scrub_sound_cooldown = 0.24
-		Global.play_sound("scrub", 0.04, lerpf(1.05, 1.38, clampf(new_polish, 0.0, 1.0)))
 	if is_completed and not Global.current_car.get("polish_bonus_awarded", false):
 		Global.current_car["polish_bonus_awarded"] = true
 		var bonus := maxf(150.0, snappedf(float(Global.current_car.get("resale_value", 0.0)) * 0.03, 10.0))
@@ -616,8 +614,8 @@ func _on_3d_dirt_scrub_progress(spot_index: int, new_health: float, is_completed
 		return
 
 	if scrub_sound_cooldown <= 0.0:
-		scrub_sound_cooldown = 0.22
-		Global.play_sound("scrub", 0.04, lerpf(0.88, 1.24, clampf(1.0 - new_health, 0.0, 1.0)))
+		scrub_sound_cooldown = 0.26
+		Global.play_sound("sponge_scrub", 0.06, lerpf(0.92, 1.18, clampf(1.0 - new_health, 0.0, 1.0)))
 
 	spot["health"] = new_health
 	if is_completed:
@@ -894,6 +892,21 @@ func update_ui() -> void:
 		_drawer_tab_btns[0].text = "Repairs (%d)" % pending_issues if pending_issues > 0 else "Repairs"
 		_drawer_tab_btns[1].text = "Fluids (%d)" % pending_fluids if pending_fluids > 0 else "Fluids"
 		_drawer_tab_btns[2].text = "Detailing"
+	if _drawer_tab_btns.size() >= 4:
+		var mot_d := Global.get_car_mot(Global.current_car)
+		var mot_st := str(mot_d.get("status", "none"))
+		if mot_st == "pass":
+			_drawer_tab_btns[3].text = "MOT ✓"
+		elif mot_st == "pending":
+			_drawer_tab_btns[3].text = "MOT..."
+		elif mot_st == "fail":
+			var unfixed := MOTService.get_unfixed_count(Global.current_car)
+			_drawer_tab_btns[3].text = "MOT (%d)" % unfixed if unfixed > 0 else "MOT"
+		else:
+			_drawer_tab_btns[3].text = "MOT"
+	_refresh_mot_tab()
+	if is_instance_valid(workshop_3d) and workshop_3d.has_method("apply_mot_defect_visuals"):
+		workshop_3d.apply_mot_defect_visuals(Global.current_car)
 
 	_refresh_paint_swatch_selection()
 
@@ -1198,11 +1211,15 @@ func _on_sell_button_pressed() -> void:
 		var total_cost = purchase + spent
 		var est_val = float(Global.current_car.get("resale_value", 0.0))
 		var default_ask = int(round(est_val + 500.0))
-		market_value_label.text = "Market Value: £%s   ·   Purchase: £%s\nRepair & Cosmetics: £%s   ·   Total Cost: £%s" % [
+		var mot_d := Global.get_car_mot(Global.current_car)
+		var mot_st := str(mot_d.get("status", "none"))
+		var mot_note := "MOT: Valid 12-Month Pass (+8% included)" if mot_st == "pass" else "Tip: Pass an MOT test for +8% resale value"
+		market_value_label.text = "Market Value: £%s   ·   Purchase: £%s\nRepair & Cosmetics: £%s   ·   Total Cost: £%s\n%s" % [
 			_format_money(est_val),
 			_format_money(purchase),
 			_format_money(spent),
 			_format_money(total_cost),
+			mot_note,
 		]
 		asking_input.text = str(default_ask)
 		_update_sell_profit_preview(asking_input.text)
@@ -1675,7 +1692,7 @@ func _build_modern_workshop_ui() -> void:
 
 	_drawer_tab_btns.clear()
 	_drawer_tab_pages.clear()
-	var tab_names := ["Repairs", "Fluids", "Detailing"]
+	var tab_names := ["Repairs", "Fluids", "Detailing", "MOT"]
 	for i in range(tab_names.size()):
 		var tbtn := Button.new()
 		tbtn.text = tab_names[i]
@@ -1694,6 +1711,7 @@ func _build_modern_workshop_ui() -> void:
 	_build_tab_repairs(body_holder)
 	_build_tab_fluids(body_holder)
 	_build_tab_detailing(body_holder)
+	_build_tab_mot(body_holder)
 	_switch_drawer_tab(0)
 
 	# Sticky Drawer Footer (always visible!)
@@ -2065,6 +2083,210 @@ func _refresh_paint_swatch_selection() -> void:
 		sw.add_theme_stylebox_override("focus", UITheme.box(col, UITheme.ACCENT, 6, 2, 0, 0))
 	if is_instance_valid(_paint_name_lbl) and sel >= 0 and sel < Workshop3DScript.PAINT_NAMES.size():
 		_paint_name_lbl.text = Workshop3DScript.PAINT_NAMES[sel]
+
+func _build_tab_mot(parent: Control) -> void:
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	parent.add_child(scroll)
+	_drawer_tab_pages.append(scroll)
+
+	_drawer_mot_vbox = VBoxContainer.new()
+	_drawer_mot_vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_drawer_mot_vbox.add_theme_constant_override("separation", 10)
+	scroll.add_child(_drawer_mot_vbox)
+	_refresh_mot_tab()
+	if is_instance_valid(workshop_3d) and workshop_3d.has_method("apply_mot_defect_visuals"):
+		workshop_3d.apply_mot_defect_visuals(Global.current_car)
+
+func _refresh_mot_tab() -> void:
+	if not is_instance_valid(_drawer_mot_vbox) or Global.current_car.is_empty():
+		return
+	for c in _drawer_mot_vbox.get_children():
+		c.queue_free()
+
+	Global.sync_mot_part_failures(Global.current_car)
+	var mot := Global.get_car_mot(Global.current_car)
+	var status := str(mot.get("status", "none"))
+	var failures: Array = mot.get("failures", [])
+	var fee := Global.get_mot_fee(Global.current_car)
+
+	# Status Banner Card
+	var banner_col := UITheme.CARD_BG
+	var banner_bd := UITheme.BORDER
+	var title_txt := "MOT Certificate"
+	var desc_txt := "Send this vehicle to a local DVSA test centre (~2 hours). A pass adds +8% resale value."
+	if status == "pending":
+		banner_col = Color(0.14, 0.16, 0.24, 0.90)
+		banner_bd = UITheme.ACCENT
+		title_txt = "MOT Test In Progress"
+		desc_txt = "Vehicle is at the test centre. Returns Day %d at %s." % [
+			int(mot.get("due_day", Global.current_day)),
+			Global.format_time(int(mot.get("due_time_mins", Global.current_time_mins))),
+		]
+	elif status == "pass":
+		banner_col = Color(0.08, 0.20, 0.12, 0.90)
+		banner_bd = UITheme.SUCCESS
+		title_txt = "MOT PASS — Valid 12 Months"
+		desc_txt = "Passed on Day %d. Buyers get extra peace of mind (+8%% resale bonus applied)." % int(mot.get("passed_day", Global.current_day))
+	elif status == "fail":
+		banner_col = Color(0.24, 0.09, 0.09, 0.90)
+		banner_bd = UITheme.DANGER
+		title_txt = "MOT FAIL — Action Required"
+		desc_txt = "Fix every defect below, then send back for a discounted £%d retest." % int(GameCatalogs.MOT_RETEST_FEE)
+
+	var status_card := UITheme.make_card(banner_col, banner_bd, 10, 12, 10)
+	var sv := VBoxContainer.new()
+	sv.add_theme_constant_override("separation", 6)
+	status_card.add_child(sv)
+
+	var st_lbl := Label.new()
+	st_lbl.text = title_txt
+	st_lbl.add_theme_font_size_override("font_size", 15)
+	st_lbl.add_theme_color_override("font_color", UITheme.TEXT_PRIMARY)
+	sv.add_child(st_lbl)
+
+	var desc_lbl := Label.new()
+	desc_lbl.text = desc_txt
+	desc_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+	desc_lbl.add_theme_font_size_override("font_size", 12)
+	desc_lbl.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
+	sv.add_child(desc_lbl)
+
+	if status == "none" or status == "fail":
+		var all_fixed := Global.are_all_mot_failures_fixed(Global.current_car)
+		var send_btn := Button.new()
+		send_btn.custom_minimum_size = Vector2(0, 36)
+		send_btn.add_theme_font_size_override("font_size", 12)
+		if status == "fail":
+			send_btn.text = "Send for Retest (£%d)" % int(fee) if all_fixed else "Fix Defects to Retest (£%d)" % int(fee)
+			send_btn.disabled = (not all_fixed) or Global.player_money < fee
+		else:
+			send_btn.text = "Send for Offsite MOT (£%d)" % int(fee)
+			send_btn.disabled = Global.player_money < fee
+		UITheme.style_button(send_btn, "primary" if not send_btn.disabled else "ghost", 8, 10, 6)
+		send_btn.pressed.connect(func():
+			var res := Global.send_car_for_mot(Global.current_car)
+			if bool(res.get("ok", false)):
+				Global.show_save_popup("Sent for MOT! Back %s" % Global.format_time(int(res.get("due_time_mins", 0))))
+			else:
+				Global.show_save_popup(str(res.get("reason", "Could not send for MOT")))
+			update_ui()
+		)
+		sv.add_child(send_btn)
+	elif status == "pending":
+		var wait_mot_btn := Button.new()
+		wait_mot_btn.text = "Wait 2 Hours for Result"
+		wait_mot_btn.custom_minimum_size = Vector2(0, 34)
+		wait_mot_btn.add_theme_font_size_override("font_size", 12)
+		UITheme.style_button(wait_mot_btn, "accent", 8, 10, 6)
+		wait_mot_btn.pressed.connect(func():
+			Global.advance_time(GameCatalogs.MOT_DURATION_MINS)
+			Global.save_game()
+			var updated_st := str(Global.get_car_mot(Global.current_car).get("status", "none"))
+			if updated_st == "pass":
+				Global.show_save_popup("MOT PASSED! +8% resale value!")
+			elif updated_st == "fail":
+				Global.show_save_popup("MOT FAILED — check defects list.")
+			update_ui()
+		)
+		sv.add_child(wait_mot_btn)
+
+	_drawer_mot_vbox.add_child(status_card)
+
+	# Failure items checklist
+	if status == "fail" and not failures.is_empty():
+		var hdr := UITheme.make_section_title("MOT Failure Items", 11)
+		_drawer_mot_vbox.add_child(hdr)
+
+		for f in failures:
+			if not (f is Dictionary):
+				continue
+			var fid := str(f.get("id", ""))
+			var fname := str(f.get("name", fid))
+			var fcat := str(f.get("category", "General"))
+			var fcost := float(f.get("cost", 0.0))
+			var fenergy := int(f.get("energy", 0))
+			var fmins := int(f.get("mins", 0))
+			var is_fixed := bool(f.get("fixed", false))
+			var fsrc := str(f.get("source", "mot_item"))
+
+			var fcard := UITheme.make_card(UITheme.CARD_BG, UITheme.SUCCESS if is_fixed else UITheme.DANGER, 9, 10, 8)
+			var frow := HBoxContainer.new()
+			frow.add_theme_constant_override("separation", 8)
+			fcard.add_child(frow)
+
+			var fv := VBoxContainer.new()
+			fv.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			fv.add_theme_constant_override("separation", 2)
+			frow.add_child(fv)
+
+			var fn_lbl := Label.new()
+			fn_lbl.text = fname
+			fn_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD
+			fn_lbl.add_theme_font_size_override("font_size", 12)
+			fn_lbl.add_theme_color_override("font_color", UITheme.SUCCESS if is_fixed else UITheme.TEXT_PRIMARY)
+			fv.add_child(fn_lbl)
+
+			var fmeta := Label.new()
+			if fsrc == "part":
+				fmeta.text = "%s · Repair in Repairs tab" % fcat
+			else:
+				fmeta.text = "%s · £%d · %dE · %dm" % [fcat, int(fcost), fenergy, fmins]
+			fmeta.add_theme_font_size_override("font_size", 11)
+			fmeta.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
+			fv.add_child(fmeta)
+
+			if is_fixed:
+				frow.add_child(UITheme.make_badge("FIXED", UITheme.SUCCESS, 10))
+			elif fsrc == "part":
+				var go_btn := Button.new()
+				go_btn.text = "Repairs →"
+				go_btn.custom_minimum_size = Vector2(78, 30)
+				go_btn.add_theme_font_size_override("font_size", 11)
+				UITheme.style_button(go_btn, "ghost", 6, 8, 4)
+				go_btn.pressed.connect(func(): _switch_drawer_tab(0))
+				frow.add_child(go_btn)
+			else:
+				var fix_btn := Button.new()
+				fix_btn.text = "Fix" if fcost <= 0.0 else "Fix £%d" % int(fcost)
+				fix_btn.custom_minimum_size = Vector2(74, 30)
+				fix_btn.add_theme_font_size_override("font_size", 11)
+				fix_btn.disabled = Global.player_money < fcost or Global.player_energy < fenergy
+				UITheme.style_button(fix_btn, "primary" if not fix_btn.disabled else "ghost", 6, 8, 4)
+				fix_btn.pressed.connect(func():
+					var r := Global.fix_mot_failure(Global.current_car, fid)
+					if bool(r.get("ok", false)):
+						Global.show_save_popup("Fixed %s!" % str(r.get("name", fname)))
+					else:
+						Global.show_save_popup(str(r.get("reason", "Cannot fix item")))
+					update_ui()
+				)
+				frow.add_child(fix_btn)
+
+			_drawer_mot_vbox.add_child(fcard)
+
+	# Future Qualifications Card
+	var q_info: Dictionary = Global.QUALIFICATION_CATALOG.get("mot_tester", {})
+	if not q_info.is_empty():
+		var q_card := UITheme.make_card(Color(0.06, 0.08, 0.12, 0.72), UITheme.BORDER, 9, 10, 9)
+		var qv := VBoxContainer.new()
+		qv.add_theme_constant_override("separation", 3)
+		q_card.add_child(qv)
+		var q_hdr := UITheme.make_section_title("QUALIFICATIONS (COMING SOON)", 10)
+		qv.add_child(q_hdr)
+		var q_name := Label.new()
+		q_name.text = "🔒 %s" % str(q_info.get("name", "MOT Tester"))
+		q_name.add_theme_font_size_override("font_size", 12)
+		q_name.add_theme_color_override("font_color", UITheme.GOLD)
+		qv.add_child(q_name)
+		var q_desc := Label.new()
+		q_desc.text = str(q_info.get("desc", ""))
+		q_desc.autowrap_mode = TextServer.AUTOWRAP_WORD
+		q_desc.add_theme_font_size_override("font_size", 11)
+		q_desc.add_theme_color_override("font_color", UITheme.TEXT_MUTED)
+		qv.add_child(q_desc)
+		_drawer_mot_vbox.add_child(q_card)
 
 func _switch_drawer_tab(idx: int) -> void:
 	_current_tab_idx = idx

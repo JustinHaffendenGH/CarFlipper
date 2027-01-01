@@ -697,7 +697,7 @@ func _process(delta: float) -> void:
 			})
 		if _wd40_sfx_cd <= 0.0:
 			_wd40_sfx_cd = 0.11
-			Global.play_sound("scrub", 0.06, 1.75)
+			Global.play_sound("spray_can", 0.06, 1.0)
 		for i in range(4):
 			if _bolt_removed[i] or not _bolt_rusty[i]:
 				continue

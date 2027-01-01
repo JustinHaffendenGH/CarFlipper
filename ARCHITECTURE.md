@@ -11,6 +11,9 @@ src/
 ├── core/
 │   ├── scene_paths.gd            # ScenePaths: single source of truth for scene res:// paths
 │   ├── game_catalogs.gd          # GameCatalogs: trends, upgrades, locations, car templates, part/fluid pools
+│   ├── mot_service.gd            # MOTService: MOT state normalization, failure sync, and test evaluation
+│   ├── engine_synth.gd           # EngineSynth: vehicle-specific procedural engine audio synthesis
+│   ├── ui_theme.gd               # UITheme: shared workshop dark palette and styled card/button builders
 │   └── procedural_sfx.gd         # ProceduralSfx: runtime WAV synthesis for workshop and minigame SFX
 └── features/
     ├── main_menu/                # Title screen and 3D showroom backdrop
